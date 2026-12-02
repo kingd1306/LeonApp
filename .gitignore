@@ -1,0 +1,20 @@
+# Tài liệu tham khảo — clone lại theo hướng dẫn trong vendor/README.md
+vendor/*/
+!vendor/README.md
+
+# Dữ liệu WHO tải về (tải lại từ who.int)
+vendor/who-raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Môi trường
+.env
+.env.local
+
+# Hệ điều hành
+.DS_Store
