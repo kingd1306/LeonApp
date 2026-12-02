@@ -470,20 +470,32 @@ reviewed: 2026-12-02
 ---
 ```
 
-### 30 bài
+### 37 bài
 
 | Nhóm | Bài |
 |---|---|
 | **Giấc ngủ** (4) | Ngủ an toàn (ABC, SIDS) · Ngủ bao nhiêu là đủ · Lẫn lộn ngày đêm · Chỉ ngủ trên tay mẹ |
-| **Ăn uống** (6) | Bú mẹ những ngày đầu · Thế nào là bú đủ · Sữa công thức · Trớ và nôn · Vitamin D · Vấn đề của mẹ khi cho bú |
-| **Tã & tiêu hóa** (3) | Phân su đến phân vàng hạt · Đi tiểu bao nhiêu là đủ · Hăm tã |
+| **Ăn uống** (8) | Bú mẹ những ngày đầu · Thế nào là bú đủ · Sữa công thức · Trớ và nôn · Vitamin D · Vấn đề của mẹ khi cho bú · **Vắt và trữ sữa mẹ** · **Da kề da (kangaroo care)** |
+| **Tã & tiêu hóa** (4) | Phân su đến phân vàng hạt · Đi tiểu bao nhiêu là đủ · Hăm tã · **Táo bón và đau bụng colic** |
 | **Khóc** (3) | Khóc bình thường (PURPLE) · Cách dỗ bé (5 S's) · **Khi bạn kiệt sức** — đặt bé xuống an toàn, hội chứng rung lắc |
-| **Da, rốn, mắt** (4) | **Vàng da** · Chăm sóc rốn · Da sơ sinh · Mắt ghèn, tắc tuyến lệ |
+| **Da, rốn, vệ sinh** (6) | **Vàng da** · Chăm sóc rốn · Da sơ sinh (gồm cứt trâu) · Mắt ghèn, tắc tuyến lệ · **Tắm bé và chăm sóc hằng ngày** · **Tưa lưỡi (nấm miệng)** |
 | **Tăng trưởng** (3) | Sụt cân sinh lý · Chuẩn tăng trưởng WHO · Mốc phát triển tháng đầu |
-| **Sức khỏe** (4) | **Sốt ở trẻ dưới 1 tháng 🔴** · Danh sách cờ đỏ · Tiêm chủng tháng đầu (VN) · Thăm khám định kỳ |
-| **Bố mẹ** (3) | Trầm cảm sau sinh · Mẹ hồi phục sau sinh · Vai trò người bố |
+| **Sức khỏe** (6) | **Sốt ở trẻ dưới 1 tháng 🔴** · Danh sách cờ đỏ · Tiêm chủng tháng đầu (VN) · Thăm khám định kỳ · **Sàng lọc sơ sinh** (lấy máu gót chân, sàng lọc thính lực, tim bẩm sinh) · **Môi trường quanh bé** (khói thuốc, nằm than, xông) |
+| **Bố mẹ** (4) | Trầm cảm sau sinh · Mẹ hồi phục sau sinh · Vai trò người bố · **Ông bà và áp lực lời khuyên thế hệ** |
 
 Thứ tự ưu tiên đặt *ngủ an toàn* và *khóc* lên đầu: đó là hai thứ gây tử vong thật.
+
+**7 bài in đậm là kết quả đối chiếu với 377 bài tháng đầu của Bebbo (UNICEF)** —
+đây là những chủ đề UNICEF có mà danh sách ban đầu của ta bỏ sót. Đáng chú ý:
+UNICEF có **7 bài riêng về tắm bé**, trong khi ta không có bài nào — mà đây lại là
+chủ đề gắn chặt với tập quán Việt ("rốn chưa rụng có tắm được không", kiêng tắm).
+
+**Hai bài không nguồn nào có, phải tự viết hoàn toàn:** *Môi trường quanh bé*
+(nằm than, xông — tập quán Việt có nguy cơ ngộ độc CO và bỏng) và *Ông bà và áp
+lực lời khuyên thế hệ*.
+
+**Bé sinh non** không tách thành bài riêng mà xử lý xuyên suốt bằng tuổi hiệu
+chỉnh (§6.2); mỗi bài liên quan có một đoạn "Nếu bé sinh non".
 
 ### Nội dung đặc thù Việt Nam — lợi thế cạnh tranh
 
@@ -513,10 +525,40 @@ Khảo sát 12 repo/dataset ngày 2026-12-02. Chi tiết: `vendor/README.md`.
 
 | Nguồn | Lý do |
 |---|---|
-| **Nội dung bài viết Bebbo** | API mở không cần auth, 377 bài cho tháng đầu — nhưng điều khoản ghi *"not for commercial use... personal, domestic and private use"*, và UNICEF **không sở hữu toàn bộ** (cấp phép từ Raising Children Network Australia). **Không crawl.** Muốn dùng phải xin phép UNICEF ECAR bằng văn bản |
+| **Nội dung bài viết Bebbo** | API mở không cần auth, 377 bài cho tháng đầu — nhưng điều khoản ghi *"not for commercial use... personal, domestic and private use"*, và UNICEF **không sở hữu toàn bộ** (cấp phép từ Raising Children Network Australia). **Không đưa nội dung vào app.** Muốn dùng phải xin phép UNICEF ECAR bằng văn bản. Xem cách dùng hợp lệ ở §9.1 |
 | **Nội dung `baby-guide`** | Không có LICENSE → mọi quyền bảo lưu. Chỉ dùng dàn ý + danh mục nguồn |
 | Code của Bebbo, BabyStepsJs | **GPL-3.0** — copy vào sẽ kéo theo nghĩa vụ copyleft |
 | `parenting_proj`, `ChildCIdb_v1`, `Parenting_OnlineUsage`, `WHO-growth-charts`, `childdevdata`, `gradual-who-cdc` | Sai lĩnh vực, thiếu giấy phép, hoặc dữ liệu không dùng được. Chi tiết ở `vendor/README.md` |
+
+### 9.1 Bebbo (UNICEF) — dùng làm nguồn đối chiếu, không đưa vào app
+
+Nội dung Bebbo **không** nằm trong Leon App. Nhưng API công khai của họ là nguồn
+đối chiếu hợp lệ **khi viết corpus** — đọc để kiểm tra mình có bỏ sót chủ đề nào
+không, không sao chép chữ nào.
+
+Công cụ: `tools/fetch_bebbo_reference.py` (chạy lúc soạn nội dung, **không phải
+code của app**). Nó tải tiêu đề + tóm tắt của các bài gắn nhãn tháng đầu, **bỏ
+trường `body`**, ghi vào `vendor/bebbo-reference/` (git bỏ qua).
+
+```bash
+python3 -I tools/fetch_bebbo_reference.py
+```
+
+Chi tiết kỹ thuật đã kiểm chứng (2026-12-02):
+- API bọc kết quả trong `{status, langcode, datetime, data}`
+- `GET /api/taxonomies/en/all` → `data` là dict 16 từ vựng
+- Bucket tuổi tháng đầu: `{"id": 43, "name": "1st month", "days_from": 0,
+  "days_to": 31, "buffers_days": 10, "age_bracket": [43,44,45]}`
+- `GET /api/articles/en` → 650 bài, **377 bài** gắn `child_age` chứa id 43
+
+Phân bổ 377 bài theo chủ đề: Health 162 · Child Safety 62 ·
+Nutrition and Breastfeeding 48 · Responsive Parenting 36 · Parental Wellbeing 33 ·
+Play and Learning 26 · Child Growth 3 · Vaccination 3 · Labour and Birth 3 ·
+Health Check-ups 1.
+
+**Kết quả đối chiếu:** phát hiện 7 chủ đề bị bỏ sót, đã bổ sung vào §8. Lỗ hổng
+lớn nhất là **tắm bé** — UNICEF có 7 bài riêng, danh sách ban đầu của ta không có
+bài nào.
 
 ### Để dành cho bản mở rộng tương lai
 
