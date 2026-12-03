@@ -1,0 +1,808 @@
+{
+  "_about": "Khoảng bình thường theo ngày tuổi cho trẻ 0–30 ngày (có vùng đệm). File này do code đọc trực tiếp để đối chiếu nhật ký, KHÔNG đưa qua AI. Sinh ra bởi tools/build_normal_ranges.py — sửa quy tắc ở đó, đừng sửa tay file này.",
+  "_review": {
+    "reviewed_by": "CHƯA CÓ NGƯỜI DUYỆT — bắt buộc có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt trước khi dùng thật"
+  },
+  "_rules": {
+    "wet_diapers": "Ngày thứ N → tối thiểu N tã ướt, trần ở 6.",
+    "feeds": "8–12 cữ mỗi 24 giờ suốt tháng đầu. Dưới 8 là dấu hiệu cần xem lại.",
+    "sleep": "Tổng 14–17 giờ mỗi 24 giờ, chia thành nhiều giấc ngắn.",
+    "max_awake_gap_hours": "Trước khi lấy lại cân nặng lúc sinh: đánh thức bú nếu quá 3 giờ. Sau đó để bé tự dậy."
+  },
+  "days": [
+    {
+      "age_days": 0,
+      "day_of_life": 1,
+      "wet_diapers_min": 1,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "meconium"
+        ],
+        "note": "Phân su đen xanh, dính. Phải ra trong 24–48 giờ đầu."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 1,
+      "day_of_life": 2,
+      "wet_diapers_min": 2,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "meconium"
+        ],
+        "note": "Phân su đen xanh, dính. Phải ra trong 24–48 giờ đầu."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 2,
+      "day_of_life": 3,
+      "wet_diapers_min": 3,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "meconium",
+          "transitional"
+        ],
+        "note": "Phân chuyển tiếp xanh nâu — bằng chứng bé đang nhận sữa."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 3,
+      "day_of_life": 4,
+      "wet_diapers_min": 4,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 4,
+      "day_of_life": 5,
+      "wet_diapers_min": 5,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 5,
+      "day_of_life": 6,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 6,
+      "day_of_life": 7,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 7,
+      "day_of_life": 8,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 8,
+      "day_of_life": 9,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 9,
+      "day_of_life": 10,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 10,
+      "day_of_life": 11,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 11,
+      "day_of_life": 12,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 12,
+      "day_of_life": 13,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 13,
+      "day_of_life": 14,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": 3
+    },
+    {
+      "age_days": 14,
+      "day_of_life": 15,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 15,
+      "day_of_life": 16,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 16,
+      "day_of_life": 17,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 17,
+      "day_of_life": 18,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 18,
+      "day_of_life": 19,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 19,
+      "day_of_life": 20,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 20,
+      "day_of_life": 21,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 3,
+        "expected_colors": [
+          "transitional",
+          "yellow",
+          "green"
+        ],
+        "note": "Phân vàng hạt, từ 3 lần/ngày trở lên."
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 21,
+      "day_of_life": 22,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 22,
+      "day_of_life": 23,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 23,
+      "day_of_life": 24,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 24,
+      "day_of_life": 25,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 25,
+      "day_of_life": 26,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 26,
+      "day_of_life": 27,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 27,
+      "day_of_life": 28,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 28,
+      "day_of_life": 29,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 29,
+      "day_of_life": 30,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 30,
+      "day_of_life": 31,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 31,
+      "day_of_life": 32,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 32,
+      "day_of_life": 33,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 33,
+      "day_of_life": 34,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 34,
+      "day_of_life": 35,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 35,
+      "day_of_life": 36,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 36,
+      "day_of_life": 37,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 37,
+      "day_of_life": 38,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 38,
+      "day_of_life": 39,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 39,
+      "day_of_life": 40,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    },
+    {
+      "age_days": 40,
+      "day_of_life": 41,
+      "wet_diapers_min": 6,
+      "stool": {
+        "min_per_day": 1,
+        "expected_colors": [
+          "yellow",
+          "green",
+          "brown"
+        ],
+        "note": "Từ tuần thứ 4, một số bé bú mẹ vài ngày mới đi một lần. Bình thường NẾU phân mềm, bé bú tốt và tăng cân đều.",
+        "relaxed": true
+      },
+      "feeds_min_per_day": 8,
+      "feeds_typical_max": 12,
+      "sleep_hours_min": 14,
+      "sleep_hours_max": 17,
+      "wake_to_feed_after_hours": null
+    }
+  ]
+}

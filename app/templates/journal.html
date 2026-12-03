@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký — {{ baby.name }}{% endblock %}
+{% block body %}
+<header class="pt-8 pb-4">
+  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
+  <h1 class="text-xl font-semibold mt-3">Nhật ký</h1>
+  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
+</header>
+
+{% if not entries %}
+<div class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+  <p class="leading-relaxed">
+    Chưa có bản ghi nào. Dùng ba nút ở trang chính để ghi cữ bú, giấc ngủ và tã.
+  </p>
+  <p class="text-sm muted text-slate-500 mt-3 leading-relaxed">
+    Ghi được bao nhiêu hay bấy nhiêu. Nhật ký này để bạn trả lời bác sĩ khi
+    được hỏi "bé bú mấy cữ, đi ngoài mấy lần" — không phải để chấm điểm bạn.
+  </p>
+</div>
+{% endif %}
+
+{% for e in entries %}
+<div class="card bg-white border border-slate-200 rounded-2xl p-4 mb-2 flex items-start gap-3">
+  <span class="text-xl leading-none pt-1">{{ e.icon }}</span>
+  <div class="min-w-0 flex-1">
+    <div class="flex justify-between gap-2">
+      <span class="font-medium">{{ e.label }}</span>
+      <span class="text-xs muted text-slate-500 shrink-0">{{ e.at.strftime('%d/%m %H:%M') }}</span>
+    </div>
+    <p class="text-sm muted text-slate-500 mt-1">
+      {% if e.kind == 'bu' %}
+        {% if e.record.ended_at %}
+          Kéo dài {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
+        {% else %}Đang bú{% endif %}
+      {% elif e.kind == 'ngu' %}
+        {% if e.record.ended_at %}
+          Kéo dài {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
+        {% else %}Đang ngủ{% endif %}
+      {% else %}
+        {{ e.record.diaper_type.value }}{% if e.record.color %} · {{ e.record.color.value }}{% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <form method="post" action="/b/{{ baby.secret_token }}/xoa/{{ e.kind }}/{{ e.id }}">
+    <button class="text-xs muted text-slate-500 underline px-2 py-1">Xóa</button>
+  </form>
+</div>
+{% endfor %}
+
+<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
+  Bản ghi đã xóa chỉ được ẩn đi, không mất khỏi cơ sở dữ liệu.
+</footer>
+{% endblock %}

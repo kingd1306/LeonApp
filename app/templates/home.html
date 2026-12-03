@@ -25,11 +25,87 @@
   <p class="text-sm leading-relaxed">
     Bé sinh non, nên app dùng <strong>tuổi hiệu chỉnh</strong> khi so chuẩn tăng
     trưởng và mốc phát triển, và dùng <strong>tuổi thực</strong> cho lịch tiêm
-    chủng. Dòng thời gian bên dưới cũng đi theo <strong>tuổi thực</strong>, vì vàng da, rụng rốn và lịch tiêm đều tính từ lúc sinh. Đây là cách làm đúng — không phải lỗi hiển thị.
+    chủng. Dòng thời gian bên dưới cũng đi theo <strong>tuổi thực</strong>, vì
+    vàng da, rụng rốn và lịch tiêm đều tính từ lúc sinh. Đây là cách làm
+    đúng — không phải lỗi hiển thị.
   </p>
 </div>
 {% endif %}
 
+{# ── Cờ đỏ từ nhật ký: lên trên cùng, trước mọi thứ khác ── #}
+{% if summary and summary.alerts %}
+<div class="rounded-2xl border-2 border-red-500 bg-red-50 p-5 mb-4" role="alert">
+  <h2 class="font-semibold text-red-800 mb-2">🔴 Cần đi khám</h2>
+  <ul class="leon-list text-[15px] text-red-900">
+    {% for a in summary.alerts %}<li>{{ a }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# ── Nút ghi nhanh ── #}
+<section class="grid grid-cols-3 gap-3 mb-4">
+  <form method="post" action="/b/{{ baby.secret_token }}/bu">
+    <input type="hidden" name="client_uid" value="{{ form_uid }}-bu">
+    <button class="tap w-full card border rounded-2xl py-4 flex flex-col items-center gap-1
+                   {% if feeding_running %}bg-calm-500 text-white border-calm-600{% else %}bg-white border-slate-200{% endif %}">
+      <span class="text-2xl">🍼</span>
+      <span class="text-sm font-medium">{% if feeding_running %}Kết thúc{% else %}Bú{% endif %}</span>
+    </button>
+  </form>
+
+  <form method="post" action="/b/{{ baby.secret_token }}/ngu">
+    <input type="hidden" name="client_uid" value="{{ form_uid }}-ngu">
+    <button class="tap w-full card border rounded-2xl py-4 flex flex-col items-center gap-1
+                   {% if sleep_running %}bg-calm-500 text-white border-calm-600{% else %}bg-white border-slate-200{% endif %}">
+      <span class="text-2xl">😴</span>
+      <span class="text-sm font-medium">{% if sleep_running %}Dậy rồi{% else %}Ngủ{% endif %}</span>
+    </button>
+  </form>
+
+  <a href="/b/{{ baby.secret_token }}/ta"
+     class="tap card bg-white border border-slate-200 rounded-2xl py-4 flex flex-col items-center gap-1">
+    <span class="text-2xl">💩</span>
+    <span class="text-sm font-medium">Tã</span>
+  </a>
+</section>
+
+{% if feeding_running or sleep_running %}
+<p class="text-center text-sm muted text-slate-500 mb-4">
+  {% if feeding_running %}Đang bú — bấm lại để kết thúc.{% endif %}
+  {% if sleep_running %}Đang ngủ — bấm lại khi bé dậy.{% endif %}
+</p>
+{% endif %}
+
+{# ── Đối chiếu 24 giờ qua ── #}
+{% if summary %}
+<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-3">
+    {{ summary.window_hours }} GIỜ QUA
+  </h2>
+  {% for m in summary.metrics %}
+  <div class="flex items-start gap-3 py-2 {% if not loop.last %}border-b border-slate-100{% endif %}">
+    <span class="text-lg leading-none pt-1">
+      {% if m.level == 'green' %}🟢{% elif m.level == 'yellow' %}🟡{% elif m.level == 'red' %}🔴{% else %}⚪{% endif %}
+    </span>
+    <div class="min-w-0 flex-1">
+      <div class="flex justify-between gap-2">
+        <span class="font-medium">{{ m.label }}</span>
+        <span class="muted text-slate-500 text-sm shrink-0">{{ m.value }} · {{ m.expected }}</span>
+      </div>
+      <p class="text-sm muted text-slate-500 leading-relaxed mt-1">{{ m.message }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<nav class="grid grid-cols-3 gap-3 mb-5 text-center text-sm">
+  <a href="/b/{{ baby.secret_token }}/nhat-ky" class="card bg-white border border-slate-200 rounded-2xl py-3">Nhật ký</a>
+  <a href="/b/{{ baby.secret_token }}/tang-truong" class="card bg-white border border-slate-200 rounded-2xl py-3">Tăng trưởng</a>
+  <a href="/b/{{ baby.secret_token }}/hoi" class="card bg-white border border-slate-200 rounded-2xl py-3">Hỏi đáp</a>
+</nav>
+
+{# ── Dòng thời gian theo ngày tuổi ── #}
 {% if timeline %}
 <section class="mb-4">
   <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">
@@ -71,16 +147,6 @@
   </p>
 </section>
 {% endif %}
-
-<nav class="grid grid-cols-3 gap-3 mb-4">
-  {% for icon, label in [('🍼','Bú'), ('😴','Ngủ'), ('💩','Tã')] %}
-  <button type="button" disabled
-          class="card bg-white border border-slate-200 rounded-2xl py-5 flex flex-col items-center gap-1 opacity-50">
-    <span class="text-2xl">{{ icon }}</span>
-    <span class="text-sm font-medium">{{ label }}</span>
-  </button>
-  {% endfor %}
-</nav>
 
 <footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
   <a href="/b/{{ baby.secret_token }}/lien-ket" class="underline">Quản lý đường link</a>

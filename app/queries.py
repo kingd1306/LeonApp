@@ -1,0 +1,181 @@
+"""
+Truy vấn database cho nhật ký và tăng trưởng.
+
+Tách khỏi main.py để route chỉ còn lo việc nhận và trả HTTP, và tách khỏi
+app/core/ để phần nghiệp vụ thuần vẫn không biết gì về SQLAlchemy.
+
+Mọi truy vấn đều lọc theo baby_id và bỏ qua bản ghi đã xóa mềm.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.journal import WINDOW_HOURS, DaySummary, summarize
+from app.models import (
+    Caregiver, DiaperRecord, DiaperType, FeedingRecord, GrowthRecord, SleepRecord,
+)
+
+WET_TYPES = (DiaperType.wet, DiaperType.both)
+DIRTY_TYPES = (DiaperType.dirty, DiaperType.both)
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _alive(model):
+    return model.deleted_at.is_(None)
+
+
+def default_caregiver_id(session: Session, baby_id: int) -> int | None:
+    return session.scalar(
+        select(Caregiver.id).where(Caregiver.baby_id == baby_id).order_by(Caregiver.id)
+    )
+
+
+# ─────────────────────────────────────────────────────────
+# Đồng hồ đang chạy — ended_at NULL nghĩa là đang diễn ra
+# ─────────────────────────────────────────────────────────
+
+
+def running_feeding(session: Session, baby_id: int) -> FeedingRecord | None:
+    return session.scalar(
+        select(FeedingRecord)
+        .where(FeedingRecord.baby_id == baby_id, FeedingRecord.ended_at.is_(None))
+        .where(_alive(FeedingRecord))
+        .order_by(FeedingRecord.started_at.desc())
+    )
+
+
+def running_sleep(session: Session, baby_id: int) -> SleepRecord | None:
+    return session.scalar(
+        select(SleepRecord)
+        .where(SleepRecord.baby_id == baby_id, SleepRecord.ended_at.is_(None))
+        .where(_alive(SleepRecord))
+        .order_by(SleepRecord.started_at.desc())
+    )
+
+
+# ─────────────────────────────────────────────────────────
+# Cửa sổ 24 giờ qua
+# ─────────────────────────────────────────────────────────
+
+
+def _window_start() -> datetime:
+    return utcnow() - timedelta(hours=WINDOW_HOURS)
+
+
+def recent_feedings(session: Session, baby_id: int) -> list[FeedingRecord]:
+    return list(
+        session.scalars(
+            select(FeedingRecord)
+            .where(FeedingRecord.baby_id == baby_id, _alive(FeedingRecord))
+            .where(FeedingRecord.started_at >= _window_start())
+            .order_by(FeedingRecord.started_at.desc())
+        )
+    )
+
+
+def recent_sleeps(session: Session, baby_id: int) -> list[SleepRecord]:
+    return list(
+        session.scalars(
+            select(SleepRecord)
+            .where(SleepRecord.baby_id == baby_id, _alive(SleepRecord))
+            .where(SleepRecord.started_at >= _window_start())
+            .order_by(SleepRecord.started_at.desc())
+        )
+    )
+
+
+def recent_diapers(session: Session, baby_id: int) -> list[DiaperRecord]:
+    return list(
+        session.scalars(
+            select(DiaperRecord)
+            .where(DiaperRecord.baby_id == baby_id, _alive(DiaperRecord))
+            .where(DiaperRecord.occurred_at >= _window_start())
+            .order_by(DiaperRecord.occurred_at.desc())
+        )
+    )
+
+
+def _as_utc(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def sleep_seconds(sleeps: list[SleepRecord]) -> int:
+    """Chỉ tính giấc đã kết thúc. Giấc đang chạy cộng tới thời điểm hiện tại."""
+    now = utcnow()
+    total = 0
+    for s in sleeps:
+        end = _as_utc(s.ended_at) if s.ended_at else now
+        total += max(0, int((end - _as_utc(s.started_at)).total_seconds()))
+    return total
+
+
+def day_summary(session: Session, baby_id: int, age_days: int) -> DaySummary | None:
+    feeds = recent_feedings(session, baby_id)
+    sleeps = recent_sleeps(session, baby_id)
+    diapers = recent_diapers(session, baby_id)
+
+    return summarize(
+        age_days=age_days,
+        feed_count=len(feeds),
+        wet_count=sum(1 for d in diapers if d.diaper_type in WET_TYPES),
+        stool_count=sum(1 for d in diapers if d.diaper_type in DIRTY_TYPES),
+        sleep_seconds=sleep_seconds(sleeps),
+        stool_colors=[d.color.value for d in diapers if d.color is not None],
+    )
+
+
+# ─────────────────────────────────────────────────────────
+# Nhật ký đầy đủ và tăng trưởng
+# ─────────────────────────────────────────────────────────
+
+
+def timeline_entries(session: Session, baby_id: int, limit: int = 60) -> list[dict]:
+    """Gộp ba loại bản ghi thành một dòng thời gian xuôi ngược theo thời gian."""
+    out: list[dict] = []
+    for f in session.scalars(
+        select(FeedingRecord).where(FeedingRecord.baby_id == baby_id, _alive(FeedingRecord))
+        .order_by(FeedingRecord.started_at.desc()).limit(limit)
+    ):
+        out.append({"kind": "bu", "icon": "🍼", "label": "Bú", "id": f.id,
+                    "at": _as_utc(f.started_at), "record": f})
+    for s in session.scalars(
+        select(SleepRecord).where(SleepRecord.baby_id == baby_id, _alive(SleepRecord))
+        .order_by(SleepRecord.started_at.desc()).limit(limit)
+    ):
+        out.append({"kind": "ngu", "icon": "😴", "label": "Ngủ", "id": s.id,
+                    "at": _as_utc(s.started_at), "record": s})
+    for d in session.scalars(
+        select(DiaperRecord).where(DiaperRecord.baby_id == baby_id, _alive(DiaperRecord))
+        .order_by(DiaperRecord.occurred_at.desc()).limit(limit)
+    ):
+        out.append({"kind": "ta", "icon": "💩", "label": "Tã", "id": d.id,
+                    "at": _as_utc(d.occurred_at), "record": d})
+
+    out.sort(key=lambda e: e["at"], reverse=True)
+    return out[:limit]
+
+
+def growth_records(session: Session, baby_id: int) -> list[GrowthRecord]:
+    return list(
+        session.scalars(
+            select(GrowthRecord)
+            .where(GrowthRecord.baby_id == baby_id, _alive(GrowthRecord))
+            .order_by(GrowthRecord.measured_at.desc())
+        )
+    )
+
+
+def latest_weight_g(session: Session, baby_id: int) -> int | None:
+    return session.scalar(
+        select(GrowthRecord.weight_g)
+        .where(GrowthRecord.baby_id == baby_id, _alive(GrowthRecord))
+        .where(GrowthRecord.weight_g.is_not(None))
+        .order_by(GrowthRecord.measured_at.desc())
+    )

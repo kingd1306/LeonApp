@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Ghi tã — {{ baby.name }}{% endblock %}
+{% block body %}
+<header class="pt-8 pb-4">
+  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
+  <h1 class="text-xl font-semibold mt-3">Ghi tã</h1>
+  <p class="text-sm muted text-slate-500">{{ age.label_vi() }}</p>
+</header>
+
+<form method="post" action="/b/{{ baby.secret_token }}/ta" class="pb-10">
+  <input type="hidden" name="client_uid" value="{{ form_uid }}">
+
+  <fieldset class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+    <legend class="text-sm font-semibold tracking-wide muted text-slate-500 px-1">LOẠI</legend>
+    <div class="grid grid-cols-2 gap-3 mt-2">
+      {% for value, label in [('wet','Chỉ ướt'), ('dirty','Có phân'), ('both','Cả hai'), ('dry','Khô')] %}
+      <label class="tap flex items-center justify-center gap-2 border border-slate-200 rounded-xl cursor-pointer
+                    has-[:checked]:bg-calm-500 has-[:checked]:text-white has-[:checked]:border-calm-600">
+        <input type="radio" name="diaper_type" value="{{ value }}" class="sr-only"
+               {% if value == 'both' %}checked{% endif %}>
+        <span class="font-medium">{{ label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+    <legend class="text-sm font-semibold tracking-wide muted text-slate-500 px-1">MÀU PHÂN</legend>
+    <p class="text-sm muted text-slate-500 mb-3 leading-relaxed">
+      Màu phân là dấu hiệu y tế ở tuổi này, không phải ghi chú cho vui.
+      Ba màu có dấu 🔴 sẽ hiện cảnh báo ngay.
+    </p>
+    <div class="grid grid-cols-2 gap-3">
+      {% for value, label in [
+        ('meconium','Phân su (đen xanh)'), ('transitional','Chuyển tiếp (xanh nâu)'),
+        ('yellow','Vàng hạt'), ('green','Xanh lá'), ('brown','Nâu'),
+        ('black','Đen 🔴'), ('red','Có máu 🔴'), ('white','Bạc màu 🔴'), ('other','Khác')] %}
+      <label class="tap flex items-center justify-center gap-2 border border-slate-200 rounded-xl cursor-pointer text-center px-2
+                    has-[:checked]:bg-calm-500 has-[:checked]:text-white has-[:checked]:border-calm-600">
+        <input type="radio" name="color" value="{{ value }}" class="sr-only">
+        <span class="text-sm font-medium">{{ label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+    <legend class="text-sm font-semibold tracking-wide muted text-slate-500 px-1">ĐỘ ĐẶC</legend>
+    <div class="grid grid-cols-3 gap-3 mt-2">
+      {% for value, label in [('watery','Toàn nước'), ('loose','Lỏng'), ('soft','Mềm'),
+                              ('formed','Thành khuôn'), ('hard','Cứng')] %}
+      <label class="tap flex items-center justify-center border border-slate-200 rounded-xl cursor-pointer
+                    has-[:checked]:bg-calm-500 has-[:checked]:text-white has-[:checked]:border-calm-600">
+        <input type="radio" name="consistency" value="{{ value }}" class="sr-only">
+        <span class="text-sm font-medium">{{ label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <button class="tap btn-primary w-full rounded-2xl bg-calm-600 text-white font-semibold text-lg border border-calm-700">
+    Lưu
+  </button>
+</form>
+{% endblock %}

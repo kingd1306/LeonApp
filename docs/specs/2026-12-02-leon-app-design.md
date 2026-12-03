@@ -750,13 +750,25 @@ khi mở rộng phạm vi app (ví dụ lên 0–12 tháng, hoặc thêm phần 
 
 ## 10. Lộ trình
 
-| Pha | Nội dung | Xong thì có gì |
-|---|---|---|
-| **0** | Khung FastAPI, hồ sơ bé, link bí mật, deploy Vercel + Neon | App chạy thật trên internet, tạo được hồ sơ |
-| **1** | **Trụ 1** + 10 file timeline | ⭐ **Đã dùng được thật** — mở ra biết hôm nay bé thế nào |
-| **2** | **Trụ 3** nhật ký + đối chiếu khoảng bình thường + chế độ ban đêm | Ghi bú/ngủ/tã, thấy ngay có bình thường không |
-| **3** | **Trụ 4** tăng trưởng + WHO + mốc phát triển | Biết con có lớn đúng chuẩn |
-| **4** | **Trụ 2** RAG + 30 bài knowledge | Hỏi đáp tự do |
+| Pha | Nội dung | Xong thì có gì | Tình trạng |
+|---|---|---|---|
+| **0** | Khung FastAPI, hồ sơ bé, link bí mật | App chạy thật, tạo được hồ sơ | ✅ xong |
+| **1** | **Trụ 1** + 10 file timeline | ⭐ Mở ra biết hôm nay bé thế nào | ✅ xong |
+| **2** | **Trụ 3** nhật ký + đối chiếu khoảng bình thường | Ghi bú/ngủ/tã, thấy ngay có bình thường không | ✅ xong |
+| **3** | **Trụ 4** tăng trưởng + WHO | Biết con có lớn đúng chuẩn | ✅ xong |
+| **4** | **Trụ 2** hỏi đáp 3 tầng | Hỏi đáp có trích nguồn, biết từ chối | ✅ xong (tầng 1+0) |
+
+### Những gì CHƯA xong sau pha 4
+
+- **Deploy lên Vercel + Neon** — cần tài khoản của chủ dự án, không tự làm được.
+- **Kho 37 bài hỏi đáp riêng.** Tầng 1 hiện lấy nội dung từ 10 bài dòng thời
+  gian (40 đoạn). Đủ cho câu hỏi thường gặp của tháng đầu, chưa đủ cho câu hỏi
+  hẹp. Danh sách bài cần viết tiếp lấy từ bảng `qa_session` — câu nào rơi xuống
+  tầng 3 chính là thứ tự ưu tiên.
+- **Tầng 2 (kho dự phòng).** Đã cài đặt và có test, nhưng **tắt** vì kho là
+  tiếng Anh còn câu hỏi là tiếng Việt: cần hàm dịch truy vấn mới bật được.
+- **Duyệt y khoa.** Chưa có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt bất kỳ
+  nội dung nào. Đây là việc chặn trước khi dùng thật, không phải việc làm sau.
 
 **Pha 1 là mốc quan trọng nhất:** hết pha 1 app đã có giá trị thật dù chưa có AI.
 Dừng ở đó cũng không phí.
