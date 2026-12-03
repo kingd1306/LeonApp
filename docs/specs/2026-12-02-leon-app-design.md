@@ -757,18 +757,32 @@ khi mở rộng phạm vi app (ví dụ lên 0–12 tháng, hoặc thêm phần 
 | **2** | **Trụ 3** nhật ký + đối chiếu khoảng bình thường | Ghi bú/ngủ/tã, thấy ngay có bình thường không | ✅ xong |
 | **3** | **Trụ 4** tăng trưởng + WHO | Biết con có lớn đúng chuẩn | ✅ xong |
 | **4** | **Trụ 2** hỏi đáp 3 tầng | Hỏi đáp có trích nguồn, biết từ chối | ✅ xong (tầng 1+0) |
+| **5** | Kho kiến thức 38 bài + trang mục lục | Hỏi gì cũng có bài, hoặc app nói thẳng là chưa có | ✅ xong |
 
 ### Những gì CHƯA xong sau pha 4
 
 - **Deploy lên Vercel + Neon** — cần tài khoản của chủ dự án, không tự làm được.
-- **Kho 37 bài hỏi đáp riêng.** Tầng 1 hiện lấy nội dung từ 10 bài dòng thời
-  gian (40 đoạn). Đủ cho câu hỏi thường gặp của tháng đầu, chưa đủ cho câu hỏi
-  hẹp. Danh sách bài cần viết tiếp lấy từ bảng `qa_session` — câu nào rơi xuống
-  tầng 3 chính là thứ tự ưu tiên.
+- ~~**Kho 37 bài hỏi đáp riêng.**~~ ✅ Xong ở pha 5. Tầng 1 nay có **154 tài
+  liệu**: 40 đoạn dòng thời gian + 114 đoạn từ **38 bài kiến thức**
+  (`corpus/knowledge/`, mỗi bài 3 mục). Bảng §8 cộng ra 38 bài chứ không phải
+  37 như tiêu đề của nó — con số đúng là 38.
+
+  Việc còn lại: bảng `qa_session` ghi câu nào rơi xuống tầng 3, và đó vẫn là
+  thứ tự ưu tiên để viết bài tiếp theo. Câu đầu tiên lộ ra khi viết pha 5 là
+  **"bé hay vặn mình"** — đã bổ sung vào bài *Mốc phát triển tháng đầu* kèm
+  cảnh báo về việc tự bổ sung canxi và vitamin D.
 - **Tầng 2 (kho dự phòng).** Đã cài đặt và có test, nhưng **tắt** vì kho là
   tiếng Anh còn câu hỏi là tiếng Việt: cần hàm dịch truy vấn mới bật được.
 - **Duyệt y khoa.** Chưa có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt bất kỳ
   nội dung nào. Đây là việc chặn trước khi dùng thật, không phải việc làm sau.
+
+### Ngưỡng liên quan đã đổi ở pha 5
+
+Kho tầng 1 lớn gấp gần 4 lần làm hai phân bố điểm tách ra rõ hơn, nên
+`MIN_SCORE` nâng từ **0.12 → 0.22**, đo trên 20 câu hợp lệ (thấp nhất 0.26)
+và 10 câu lạc đề (cao nhất 0.19). Thêm `_STOP_EXACT` cho từ để hỏi có dạng
+không dấu trùng từ lâm sàng — "đâu" bỏ dấu thành "dau", trùng "đau", nên
+không thể xử lý nó trong `_STOP` vốn so khớp không dấu.
 
 **Pha 1 là mốc quan trọng nhất:** hết pha 1 app đã có giá trị thật dù chưa có AI.
 Dừng ở đó cũng không phí.

@@ -26,6 +26,7 @@ from app.core.baby import compute_age, is_premature_birth
 from app.core.growth import ATTRIBUTION, assess_weight, evaluate
 from app.core.rag import ask as rag_ask
 from app.core.safety import normalize as safety_normalize
+from app.core import knowledge
 from app.core.timeline import load as load_timeline
 from app.db import get_session, init_db
 from app.models import (
@@ -460,6 +461,34 @@ def ask_question(
 
     return templates.TemplateResponse(
         request, "ask.html", _ctx(baby, question=question, answer=answer)
+    )
+
+
+@app.get("/b/{token}/kien-thuc", response_class=HTMLResponse)
+def knowledge_index(token: str, request: Request, session: Session = Depends(get_session)):
+    """Mục lục kho kiến thức.
+
+    Ô tìm kiếm là cửa chính, nhưng không phải cửa duy nhất: bố mẹ lúc nửa đêm
+    thường không biết gọi tên thứ mình đang thấy ("cái vảy vàng trên đầu nó là
+    gì"). Một mục lục ngắn cho phép họ nhận ra tiêu đề thay vì phải gõ đúng từ.
+    """
+    baby = _baby_or_404(token, session)
+    return templates.TemplateResponse(
+        request, "knowledge_index.html", _ctx(baby, groups=knowledge.by_group())
+    )
+
+
+@app.get("/b/{token}/kien-thuc/{key}", response_class=HTMLResponse)
+def knowledge_article(
+    token: str, key: str, request: Request, session: Session = Depends(get_session)
+):
+    baby = _baby_or_404(token, session)
+    try:
+        article = knowledge.load(key)
+    except (FileNotFoundError, ValueError):
+        raise HTTPException(status_code=404, detail="Không có bài này")
+    return templates.TemplateResponse(
+        request, "knowledge_article.html", _ctx(baby, article=article)
     )
 
 

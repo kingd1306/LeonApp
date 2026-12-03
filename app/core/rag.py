@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
 
-from app.core import safety
+from app.core import knowledge, safety
 from app.core.timeline import ALL_KEYS, load as load_timeline
 
 Tier = Literal[0, 1, 2, 3]
@@ -43,7 +43,18 @@ def fallback_available() -> bool:
 # tế cho thấy hai phân bố chồng lên nhau (0.13–0.23 ở cả hai bên), vì
 # "giá VÀNG hôm nay" khớp "VÀNG da" và "tăng CHIỀU cao" khớp "buổi CHIỀU".
 # Nên dùng ba cổng chặn chồng lên nhau, mỗi cổng bắt một kiểu sai khác nhau.
-MIN_SCORE = 0.12
+# Đo lại sau khi kho tầng 1 lên 38 bài kiến thức + 10 bài dòng thời gian
+# (154 tài liệu). Kho càng giàu thì câu hỏi thật càng khớp đậm, nên hai phân
+# bố tách ra rõ hơn nhiều so với lúc chỉ có 40 tài liệu:
+#
+#     20 câu hợp lệ   : thấp nhất 0.26, trung vị ~0.5
+#     10 câu lạc đề   : cao nhất 0.19 (trừ một ngoại lệ, xem dưới)
+#
+# 0.22 nằm gọn trong khoảng trống đó. Ngoại lệ duy nhất là "lắp đặt điều hòa
+# cho phòng ngủ" (0.36) — và nó lọt vào bài "Môi trường quanh bé", bài có nói
+# về điều hòa trong phòng bé thật. Đó là câu trả lời đúng chủ đề, không phải
+# câu bịa, nên không đáng hạ chất lượng của 20 câu kia để chặn nó.
+MIN_SCORE = 0.22
 TOP_K = 3
 
 # Cổng 2: phải trùng ít nhất chừng này từ mang thông tin với tài liệu.
@@ -76,6 +87,15 @@ _STOP = {
 }
 
 
+# Từ bị loại khi so khớp CÓ DẤU, vì dạng không dấu của chúng trùng với một
+# từ mang nghĩa lâm sàng thật. "đâu" (ở đâu) bỏ dấu thành "dau", trùng với
+# "đau". Không thể đưa "dau" vào _STOP: làm thế là mất luôn từ "đau".
+#
+# Bỏ sót nhóm này từng làm câu "cài đặt máy in ở đâu" lọt vào tầng 1, vì nó
+# trùng đúng hai từ với một bài — một trong hai là từ để hỏi.
+_STOP_EXACT = {"đâu", "mấy", "sao", "vậy", "nhỉ", "ơi", "nhé", "ạ"}
+
+
 def tokens(text: str, *, keep_accents: bool = True) -> list[str]:
     """Mặc định GIỮ DẤU.
 
@@ -88,7 +108,9 @@ def tokens(text: str, *, keep_accents: bool = True) -> list[str]:
     norm = safety.normalize(text, keep_accents=keep_accents)
     return [
         t for t in re.findall(r"\w+", norm, re.UNICODE)
-        if safety.strip_accents(t) not in _STOP and len(t) > 1
+        if t not in _STOP_EXACT
+        and safety.strip_accents(t) not in _STOP
+        and len(t) > 1
     ]
 
 
@@ -130,22 +152,25 @@ def _strip_html(html: str) -> str:
 
 @lru_cache(maxsize=1)
 def corpus() -> tuple[Doc, ...]:
-    """Kho tầng 1: từng mục của từng bài dòng thời gian là một tài liệu riêng.
+    """Kho tầng 1 = dòng thời gian + kho kiến thức.
 
-    Cắt nhỏ tới mức mục chứ không để cả bài, vì câu hỏi của bố mẹ thường rơi
+    Cắt nhỏ tới mức MỤC chứ không để cả bài, vì câu hỏi của bố mẹ thường rơi
     gọn vào một mục ("cái này có bình thường không" / "khi nào đi khám"), và
     trả về đúng mục thì ngắn và đọc được trên điện thoại lúc nửa đêm.
+
+    Hai kho khác vai nhau: dòng thời gian trả lời "hôm nay bé thế nào" và
+    được ưu tiên theo ngày tuổi; kho kiến thức trả lời "cái X này là gì".
     """
     docs: list[Doc] = []
+
     for key in ALL_KEYS:
         entry = load_timeline(key)
         for section in entry.sections:
-            text = _strip_html(section.html)
             docs.append(
                 Doc(
                     doc_id=f"{key}#{section.heading}",
                     title=f"{entry.title} — {section.heading}",
-                    text=text,
+                    text=_strip_html(section.html),
                     html=section.html,
                     sources=tuple(
                         {"title": s.label, "url": s.url} for s in entry.sources
@@ -154,6 +179,29 @@ def corpus() -> tuple[Doc, ...]:
                     day_to=entry.day_to,
                 )
             )
+
+    for article in knowledge.load_all():
+        sources = tuple({"title": s.label, "url": s.url} for s in article.sources)
+        for section in article.sections:
+            text = _strip_html(section.html)
+            # Từ khóa chỉ gắn vào mục "Trả lời ngắn". Gắn vào mọi mục thì cả
+            # ba mục của một bài cùng khớp như nhau, và thứ hiện lên đầu trở
+            # thành ngẫu nhiên — trong khi mục đáng hiện đầu luôn là câu trả
+            # lời ngắn.
+            if section.heading == knowledge.SECTION_ORDER[0] and article.keywords:
+                text = f"{text} {' '.join(article.keywords)}"
+            docs.append(
+                Doc(
+                    doc_id=f"kb:{article.key}#{section.heading}",
+                    title=f"{article.title} — {section.heading}",
+                    text=text,
+                    html=section.html,
+                    sources=sources,
+                    day_from=article.day_from,
+                    day_to=article.day_to,
+                )
+            )
+
     return tuple(docs)
 
 

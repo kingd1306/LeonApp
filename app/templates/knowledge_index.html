@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Kiến thức — {{ baby.name }}{% endblock %}
+{% block body %}
+<header class="pt-8 pb-4">
+  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
+  <h1 class="text-xl font-semibold mt-3">Kiến thức</h1>
+  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
+</header>
+
+<p class="text-[15px] leading-relaxed mb-5">
+  Mỗi bài bắt đầu bằng <strong>câu trả lời ngắn</strong>, rồi mới tới chi tiết,
+  và bài nào cũng nói rõ <strong>khi nào cần đi khám</strong>.
+  Nếu bạn biết mình muốn hỏi gì, dùng
+  <a href="/b/{{ baby.secret_token }}/hoi" class="underline">ô hỏi đáp</a> sẽ nhanh hơn.
+</p>
+
+{% for group, articles in groups %}
+<section class="mb-5">
+  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">{{ group|upper }}</h2>
+  <ul class="space-y-2">
+    {% for a in articles %}
+    <li>
+      <a href="/b/{{ baby.secret_token }}/kien-thuc/{{ a.key }}"
+         class="card tap block bg-white border border-slate-200 rounded-2xl p-4">
+        <span class="font-medium">{{ a.title }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
+  Nội dung viết từ nguồn gốc và có trích dẫn, nhưng <strong>chưa có bác sĩ nhi
+  hoặc nữ hộ sinh Việt Nam duyệt</strong>. Nếu bạn thấy bé có dấu hiệu bất
+  thường, hãy đi khám — đừng chờ app xác nhận.
+</footer>
+{% endblock %}

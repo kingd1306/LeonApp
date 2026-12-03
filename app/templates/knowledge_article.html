@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — {{ baby.name }}{% endblock %}
+{% block body %}
+<header class="pt-8 pb-4">
+  <a href="/b/{{ baby.secret_token }}/kien-thuc" class="text-sm underline muted text-slate-500">← Kiến thức</a>
+  <p class="text-xs muted text-slate-500 mt-3 tracking-wide">{{ article.group|upper }}</p>
+  <h1 class="text-xl font-semibold">{{ article.title }}</h1>
+</header>
+
+{% for section in article.sections %}
+{% if loop.first %}
+<section class="rounded-2xl border-2 border-calm-600 bg-white p-5 mb-4">
+  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
+  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
+</section>
+{% elif section.heading == 'Khi nào cần đi khám' %}
+<section class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 mb-4">
+  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
+  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
+</section>
+{% else %}
+<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
+  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
+</section>
+{% endif %}
+{% endfor %}
+
+<details class="mb-4">
+  <summary class="text-xs muted text-slate-500 cursor-pointer">Nguồn</summary>
+  <ul class="leon-list mt-2 text-xs muted text-slate-500">
+    {% for s in article.sources %}
+    <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer" class="underline">{{ s.label }}</a></li>
+    {% endfor %}
+  </ul>
+</details>
+
+{% if not article.is_reviewed %}
+<p class="text-xs muted text-slate-500 leading-relaxed mb-4">
+  ⚠️ Bài này <strong>chưa có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt</strong>.
+  Nội dung được viết từ các nguồn nêu trên, không phải lời khuyên y tế cá nhân.
+</p>
+{% endif %}
+
+<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
+  Nếu bạn thấy bé có dấu hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.
+</footer>
+{% endblock %}
