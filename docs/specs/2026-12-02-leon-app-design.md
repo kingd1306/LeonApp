@@ -212,9 +212,7 @@ Câu hỏi của bố mẹ
 │ Đọc INDEX.md (~2K token)            │
 │ → chọn 3–5 bài liên quan            │
 └──────────┬──────────────────────────┘
-           │ rỗng → "Mình chưa có tài liệu
-           │         về việc này. Hãy hỏi
-           │         bác sĩ." (KHÔNG bịa)
+           │ rỗng → sang TẦNG 2 (§6.3.1)
            ▼
 ┌─────────────────────────────────────┐
 │ BƯỚC 3 — Trả lời (LLM)              │
@@ -247,6 +245,61 @@ Câu hỏi của bố mẹ
 **Cache:** lưu `(chuẩn hóa câu hỏi, nhóm tuổi)` → câu trả lời. Câu lặp lại trả
 lời tức thì, $0.
 
+#### 6.3.1 Ba tầng tri thức
+
+Khi 37 bài tiếng Việt không có câu trả lời, app **không** bỏ cuộc ngay.
+
+| Tầng | Nguồn | Số bài | Ngôn ngữ | Đã duyệt? |
+|---|---|---|---|---|
+| **1** | `corpus/knowledge/` | 37 | Tiếng Việt | ✅ Người duyệt từng bài |
+| **2** | `corpus/fallback/bebbo/` | 650 | Tiếng Anh | ❌ Chưa duyệt |
+| **3** | — | — | — | Từ chối trả lời |
+
+**Tầng 2** là bản chụp toàn bộ kho bài của Bebbo (UNICEF), lưu **cục bộ trong
+repo**, không gọi API lúc chạy. Lý do:
+
+- Nhanh hơn — không chờ mạng giữa lúc bố mẹ đang lo
+- Không phụ thuộc vào một dịch vụ bên ngoài có thể đổi hoặc sập
+- Nội dung y khoa đổi theo năm, không theo giờ → đồng bộ lại định kỳ là đủ
+- Vercel serverless + ngân sách $0: gọi API lúc chạy chỉ thêm độ trễ và thêm
+  một điểm hỏng
+
+Đồng bộ bằng `tools/fetch_bebbo_reference.py`, chạy lại khi cần.
+
+**Tầng 2 lấy cả 650 bài, không chỉ 377 bài tháng đầu** — để trả lời được cả câu
+hỏi ngoài phạm vi ("khi nào cho ăn dặm", "tiêm mũi gì lúc 6 tháng") thay vì từ
+chối. Bộ định tuyến ưu tiên bài gắn nhãn tháng đầu trước.
+
+**Cách trả lời ở tầng 2 khác hẳn tầng 1:**
+
+```
+┌──────────────────────────────────────────┐
+│  ℹ️  Câu trả lời tham khảo                │
+│                                          │
+│  Chủ đề này chưa có trong kho bài đã      │
+│  được duyệt của app. Dưới đây là thông   │
+│  tin dịch từ tài liệu UNICEF, chưa qua   │
+│  kiểm duyệt — hãy hỏi lại bác sĩ.        │
+│  ──────────────────────────────────────  │
+│  [nội dung]                              │
+│                                          │
+│  📄 Nguồn: Bebbo (UNICEF) — "..."        │
+└──────────────────────────────────────────┘
+```
+
+Ba ràng buộc riêng của tầng 2:
+1. **Luôn hiển thị nhãn "chưa được duyệt"** — không được trông giống tầng 1
+2. **Không gán mức 🟢.** Chỉ được 🟡 hoặc 🔴. Trấn an là việc chỉ nội dung đã
+   duyệt mới được làm
+3. **Sàng lọc cờ đỏ (bước 1) vẫn chạy trước**, không có ngoại lệ
+
+**Vòng phản hồi:** mỗi lần tầng 2 được dùng, ghi lại câu hỏi vào `qa_session`
+với `tier = 2`. Danh sách đó chính là **thứ tự ưu tiên để viết bài mới** —
+corpus lớn dần theo đúng những gì bạn thật sự cần hỏi.
+
+**Tầng 3** chỉ xảy ra khi cả hai tầng đều không có gì: nói thẳng *"Mình chưa có
+tài liệu về việc này. Hãy hỏi bác sĩ."* — **không bao giờ bịa.**
+
 ### 6.4 An toàn
 
 `corpus/reference/red-flags.yaml` — **hard-coded, không bao giờ qua AI:**
@@ -270,7 +323,8 @@ hoặc xuất hiện trong 24h đầu, rốn sưng đỏ chảy mủ, không đi
 | Tình huống | App làm gì |
 |---|---|
 | LLM hết hạn mức / lỗi | Hiện danh sách cờ đỏ + "Hãy hỏi bác sĩ" |
-| Router không tìm thấy bài | Nói thẳng "chưa có tài liệu", không bịa |
+| Tầng 1 không có bài | Chuyển xuống tầng 2 (§6.3.1), gắn nhãn "chưa được duyệt" |
+| Cả hai tầng đều không có | Nói thẳng "chưa có tài liệu", không bịa |
 | JSON sai định dạng | Thử lại 1 lần, rồi về phương án dự phòng |
 | Mất mạng | Trụ 1/3/4 vẫn xem được; trụ 2 báo cần mạng |
 
