@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ baby.name }} — {{ age.label_vi() }}{% endblock %}
+{% block body %}
+<header class="pt-8 pb-4 flex items-start justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-semibold">{{ baby.name }}</h1>
+    <p class="text-sm muted text-slate-500">{{ age.label_vi() }}</p>
+    {% if age.is_corrected %}
+      <p class="text-xs muted text-slate-500 mt-1">
+        Tuổi hiệu chỉnh:
+        {% if age.corrected_days < 0 %}
+          chưa tới ngày dự sinh ({{ -age.corrected_days }} ngày nữa)
+        {% else %}
+          {{ age.corrected_days }} ngày
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <button type="button" onclick="leonToggleNight()" aria-label="Chế độ ban đêm"
+          class="shrink-0 rounded-xl border border-slate-300 w-11 h-11 text-lg">🌙</button>
+</header>
+
+{% if age.is_corrected %}
+<div class="card bg-white border border-slate-200 rounded-2xl p-4 mb-4">
+  <p class="text-sm leading-relaxed">
+    Bé sinh non, nên app dùng <strong>tuổi hiệu chỉnh</strong> khi so chuẩn tăng
+    trưởng và mốc phát triển, và dùng <strong>tuổi thực</strong> cho lịch tiêm
+    chủng. Đây là cách làm đúng — không phải lỗi hiển thị.
+  </p>
+</div>
+{% endif %}
+
+<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
+  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">HÔM NAY</h2>
+  <p class="leading-relaxed">
+    Nội dung theo ngày tuổi sẽ hiện ở đây.
+  </p>
+  <p class="muted text-xs text-slate-500 mt-3">
+    Đang chuẩn bị: <code>corpus/timeline/{{ age.timeline_key() }}.md</code>
+  </p>
+</section>
+
+<nav class="grid grid-cols-3 gap-3 mb-4">
+  {% for icon, label in [('🍼','Bú'), ('😴','Ngủ'), ('💩','Tã')] %}
+  <button type="button" disabled
+          class="card bg-white border border-slate-200 rounded-2xl py-5 flex flex-col items-center gap-1 opacity-50">
+    <span class="text-2xl">{{ icon }}</span>
+    <span class="text-sm font-medium">{{ label }}</span>
+  </button>
+  {% endfor %}
+</nav>
+
+<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
+  <a href="/b/{{ baby.secret_token }}/lien-ket" class="underline">Quản lý đường link</a>
+  <p class="mt-3">
+    Leon App không chẩn đoán bệnh và không thay thế bác sĩ.
+    Chuẩn tăng trưởng theo {{ attribution }}.
+  </p>
+</footer>
+{% endblock %}

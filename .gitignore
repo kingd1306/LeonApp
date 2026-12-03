@@ -23,3 +23,6 @@ venv/
 vendor/bebbo-reference/
 
 vendor/who-raw/
+
+# Database cục bộ khi dev
+*.db

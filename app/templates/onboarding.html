@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Tạo hồ sơ cho bé — Leon App{% endblock %}
+{% block body %}
+<header class="pt-10 pb-6">
+  <h1 class="text-2xl font-semibold">Chào mừng bạn</h1>
+  <p class="muted text-slate-500 mt-2 leading-relaxed">
+    Leon App giúp bạn biết <strong>điều gì là bình thường</strong> ở con mình,
+    trong tháng đầu tiên.
+  </p>
+</header>
+
+<form method="post" action="/tao-ho-so" class="card bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+  <div>
+    <label class="block text-sm font-medium mb-1.5" for="name">Tên bé</label>
+    <input id="name" name="name" required maxlength="100" autocomplete="off"
+           class="tap w-full rounded-xl border border-slate-300 px-4 text-base bg-transparent">
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="block text-sm font-medium mb-1.5" for="birth_date">Ngày sinh</label>
+      <input id="birth_date" name="birth_date" type="date" required
+             class="tap w-full rounded-xl border border-slate-300 px-3 text-base bg-transparent">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1.5" for="birth_time">Giờ sinh</label>
+      <input id="birth_time" name="birth_time" type="time" value="08:00"
+             class="tap w-full rounded-xl border border-slate-300 px-3 text-base bg-transparent">
+    </div>
+  </div>
+
+  <fieldset>
+    <legend class="block text-sm font-medium mb-1.5">Giới tính</legend>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="tap flex items-center justify-center rounded-xl border border-slate-300 cursor-pointer has-[:checked]:border-calm-600 has-[:checked]:bg-calm-100">
+        <input type="radio" name="sex" value="boy" required class="sr-only"> Bé trai
+      </label>
+      <label class="tap flex items-center justify-center rounded-xl border border-slate-300 cursor-pointer has-[:checked]:border-calm-600 has-[:checked]:bg-calm-100">
+        <input type="radio" name="sex" value="girl" class="sr-only"> Bé gái
+      </label>
+    </div>
+    <p class="muted text-xs text-slate-500 mt-1.5">
+      Chuẩn tăng trưởng của WHO khác nhau giữa bé trai và bé gái.
+    </p>
+  </fieldset>
+
+  <div>
+    <label class="block text-sm font-medium mb-1.5" for="birth_weight_g">Cân nặng lúc sinh (gram)</label>
+    <input id="birth_weight_g" name="birth_weight_g" type="number" inputmode="numeric"
+           min="400" max="7000" placeholder="3300"
+           class="tap w-full rounded-xl border border-slate-300 px-4 text-base bg-transparent">
+  </div>
+
+  <details class="border-t border-slate-200 pt-4">
+    <summary class="text-sm font-medium cursor-pointer">Bé sinh non?</summary>
+    <div class="mt-3">
+      <label class="block text-sm font-medium mb-1.5" for="planned_term_date">Ngày dự sinh</label>
+      <input id="planned_term_date" name="planned_term_date" type="date"
+             class="tap w-full rounded-xl border border-slate-300 px-3 text-base bg-transparent">
+      <p class="muted text-xs text-slate-500 mt-1.5 leading-relaxed">
+        Với bé sinh non, mọi so sánh chuẩn tăng trưởng và mốc phát triển phải
+        tính từ <strong>ngày dự sinh</strong>, không phải ngày sinh. Nếu bỏ trống,
+        app coi bé là đủ tháng.
+      </p>
+    </div>
+  </details>
+
+  <div>
+    <label class="block text-sm font-medium mb-1.5" for="caregiver_name">Bạn là ai?</label>
+    <input id="caregiver_name" name="caregiver_name" value="Mẹ" maxlength="50"
+           class="tap w-full rounded-xl border border-slate-300 px-4 text-base bg-transparent">
+    <p class="muted text-xs text-slate-500 mt-1.5">
+      Để khi hai vợ chồng cùng ghi, bạn biết ai đã ghi bản nào.
+    </p>
+  </div>
+
+  <button type="submit"
+          class="btn-primary tap w-full rounded-xl bg-calm-600 text-white font-medium text-base">
+    Tạo hồ sơ
+  </button>
+</form>
+
+<p class="muted text-xs text-slate-500 my-6 leading-relaxed">
+  Leon App không chẩn đoán bệnh và không thay thế bác sĩ.
+  Khi lo lắng, hãy đưa bé đi khám.
+</p>
+{% endblock %}

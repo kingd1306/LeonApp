@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Leon App{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: {
+  night:  { bg:'#000000', fg:'#ff5a3c', dim:'#8a2f1f', card:'#120604' },
+  calm:   { 50:'#f6f8f7', 100:'#e8efec', 500:'#4f8a76', 600:'#3d6e5d', 700:'#2f5648' }
+}}}}
+</script>
+<style>
+  /* Chế độ ban đêm: nền đen, chữ đỏ cường độ thấp, font to.
+     Không app nào trong 12 nguồn khảo sát có tính năng này. */
+  html.night { background:#000; }
+  html.night body { background:#000; color:#ff5a3c; font-size:1.0625rem; }
+  html.night .card { background:#120604; border-color:#3a1510; }
+  html.night .muted { color:#8a2f1f; }
+  html.night a, html.night button { color:#ff5a3c; }
+  html.night .btn-primary { background:#3a1510; color:#ff8a70; border-color:#5c2318; }
+  .tap { min-height:3.5rem; }
+</style>
+</head>
+<body class="h-full bg-calm-50 text-slate-800 antialiased">
+<div class="mx-auto max-w-md min-h-full flex flex-col px-4">
+  {% block body %}{% endblock %}
+</div>
+<script>
+(function () {
+  // Tự bật chế độ ban đêm từ 21h tới 6h, trừ khi người dùng đã tự chọn
+  try {
+    var saved = localStorage.getItem('leon-night');
+    var h = new Date().getHours();
+    var on = saved === null ? (h >= 21 || h < 6) : saved === '1';
+    document.documentElement.classList.toggle('night', on);
+  } catch (e) { /* trình duyệt chặn localStorage — bỏ qua, mặc định sáng */ }
+  window.leonToggleNight = function () {
+    var on = document.documentElement.classList.toggle('night');
+    try { localStorage.setItem('leon-night', on ? '1' : '0'); } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>
