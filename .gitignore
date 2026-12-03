@@ -21,3 +21,5 @@ venv/
 
 # Kết quả đối chiếu Bebbo (không commit)
 vendor/bebbo-reference/
+
+vendor/who-raw/
