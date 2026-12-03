@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.core.baby import compute_age, is_premature_birth
 from app.core.growth import ATTRIBUTION
+from app.core.timeline import load as load_timeline
 from app.db import get_session, init_db
 from app.models import Baby, Caregiver, Sex
 
@@ -51,9 +52,17 @@ def _ctx(request: Request, baby: Baby) -> dict:
         planned_term_date=baby.planned_term_date,
         is_premature=baby.is_premature,
     )
+    entry = None
+    if age.in_scope:
+        try:
+            entry = load_timeline(age.timeline_key())
+        except (FileNotFoundError, ValueError):
+            # Thiếu hoặc hỏng file nội dung thì trang vẫn phải mở được.
+            entry = None
     return {
         "baby": baby,
         "age": age,
+        "timeline": entry,
         "attribution": ATTRIBUTION,
     }
 

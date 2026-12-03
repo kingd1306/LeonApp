@@ -25,20 +25,52 @@
   <p class="text-sm leading-relaxed">
     Bé sinh non, nên app dùng <strong>tuổi hiệu chỉnh</strong> khi so chuẩn tăng
     trưởng và mốc phát triển, và dùng <strong>tuổi thực</strong> cho lịch tiêm
-    chủng. Đây là cách làm đúng — không phải lỗi hiển thị.
+    chủng. Dòng thời gian bên dưới cũng đi theo <strong>tuổi thực</strong>, vì vàng da, rụng rốn và lịch tiêm đều tính từ lúc sinh. Đây là cách làm đúng — không phải lỗi hiển thị.
   </p>
 </div>
 {% endif %}
 
+{% if timeline %}
+<section class="mb-4">
+  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">
+    {{ timeline.title|upper }} — {{ timeline.subtitle }}
+  </h2>
+
+  {% for s in timeline.sections %}
+  <article class="card bg-white border rounded-2xl p-5 mb-3
+                  {% if s.heading == 'Cần để ý' %}border-amber-300{% else %}border-slate-200{% endif %}">
+    <h3 class="font-semibold mb-2">
+      {% if s.heading == 'Đang diễn ra' %}🧭
+      {% elif s.heading == 'Bình thường' %}🟢
+      {% elif s.heading == 'Cần để ý' %}⚠️
+      {% else %}✅{% endif %}
+      {{ s.heading }}
+    </h3>
+    <div class="leon-prose text-[15px]">{{ s.html|safe }}</div>
+  </article>
+  {% endfor %}
+
+  <details class="card bg-white border border-slate-200 rounded-2xl p-4 mb-3">
+    <summary class="text-sm font-medium cursor-pointer">Nguồn của mục này</summary>
+    <ul class="leon-list mt-3 text-xs muted text-slate-500">
+      {% for src in timeline.sources %}
+      <li><a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="underline">{{ src.label }}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="text-xs muted text-slate-500 mt-3">
+      Nội dung do Leon App viết lại bằng tiếng Việt từ các nguồn trên.
+      Chưa có bác sĩ nhi khoa duyệt.
+    </p>
+  </details>
+</section>
+{% else %}
 <section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">HÔM NAY</h2>
   <p class="leading-relaxed">
-    Nội dung theo ngày tuổi sẽ hiện ở đây.
-  </p>
-  <p class="muted text-xs text-slate-500 mt-3">
-    Đang chuẩn bị: <code>corpus/timeline/{{ age.timeline_key() }}.md</code>
+    Bé đã qua giai đoạn 1 tháng đầu — phần Leon App phục vụ. Nội dung theo ngày
+    tuổi dừng ở đây, nhưng nhật ký và theo dõi tăng trưởng vẫn dùng được.
   </p>
 </section>
+{% endif %}
 
 <nav class="grid grid-cols-3 gap-3 mb-4">
   {% for icon, label in [('🍼','Bú'), ('😴','Ngủ'), ('💩','Tã')] %}

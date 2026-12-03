@@ -22,6 +22,15 @@ tailwind.config = { theme: { extend: { colors: {
   html.night a, html.night button { color:#ff5a3c; }
   html.night .btn-primary { background:#3a1510; color:#ff8a70; border-color:#5c2318; }
   .tap { min-height:3.5rem; }
+
+  /* Nội dung dòng thời gian — chỉ p, ul, li, strong, a */
+  .leon-prose p { margin:0 0 .75rem; line-height:1.7; }
+  .leon-prose p:last-child { margin-bottom:0; }
+  .leon-list { margin:0 0 .75rem; padding:0; list-style:none; }
+  .leon-list:last-child { margin-bottom:0; }
+  .leon-list li { position:relative; padding-left:1.1rem; margin-bottom:.6rem; line-height:1.7; }
+  .leon-list li:last-child { margin-bottom:0; }
+  .leon-list li::before { content:"·"; position:absolute; left:.25rem; font-weight:700; opacity:.55; }
 </style>
 </head>
 <body class="h-full bg-calm-50 text-slate-800 antialiased">

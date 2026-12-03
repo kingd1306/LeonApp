@@ -59,8 +59,16 @@ class Age:
         return f"{self.days} ngày tuổi"
 
     def timeline_key(self) -> str:
-        """File nội dung tương ứng trong corpus/timeline/."""
-        d = self.corrected_days
+        """File nội dung tương ứng trong corpus/timeline/.
+
+        Dùng TUỔI THỰC, không dùng tuổi hiệu chỉnh. Mọi mốc trong dòng thời
+        gian đều là mốc tính từ lúc sinh: vàng da, rụng rốn, lấy lại cân nặng
+        lúc sinh, lịch tiêm chủng. Một bé sinh non 12 ngày tuổi đã rụng rốn
+        rồi — không thể cho bé đó đọc bài "24 giờ đầu".
+
+        Tuổi hiệu chỉnh chỉ dùng để tra chuẩn WHO và mốc phát triển.
+        """
+        d = self.days
         if d < 0:
             return "day-01"
         if d <= 6:
