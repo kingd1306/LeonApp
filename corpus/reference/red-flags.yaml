@@ -1,0 +1,459 @@
+_about: |
+  Danh sách cờ đỏ cho trẻ 0–30 ngày tuổi.
+
+  ⚠️ FILE NÀY DO CODE ĐỌC TRỰC TIẾP, KHÔNG BAO GIỜ ĐƯA QUA AI.
+
+  Đây là lớp an toàn chạy TRƯỚC mọi thứ khác trong luồng hỏi đáp (§6.3 bước 1).
+  Nếu câu hỏi của bố mẹ khớp từ khóa ở đây, app hiện cảnh báo NGAY, trước khi
+  gọi bất kỳ mô hình ngôn ngữ nào. Kết quả không phụ thuộc vào việc AI đọc đúng
+  hay sai.
+
+  Mỗi mục phải vượt qua test tự động: 15 câu hỏi mẫu PHẢI ra mức red mỗi lần.
+  Một câu trượt là chặn deploy.
+
+_review:
+  reviewed_at: "2026-12-03"
+  reviewed_by: "CHƯA CÓ NGƯỜI DUYỆT — bắt buộc có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt trước khi dùng thật"
+
+_matching_rules: |
+  - So khớp không dấu, không phân biệt hoa thường (bỏ dấu tiếng Việt trước khi khớp)
+  - Khớp theo từ/cụm, không khớp theo ký tự rời
+  - Một câu hỏi có thể khớp nhiều mục — hiển thị tất cả, mức nặng nhất lên trước
+  - Thà báo động nhầm còn hơn bỏ sót: ở tuổi này, hậu quả của việc bỏ sót nặng
+    hơn nhiều so với một lần đi khám không cần thiết
+
+flags:
+
+  # ─────────────────────────────────────────────────────────
+  # NHÓM 1 — CẤP CỨU TUYỆT ĐỐI
+  # ─────────────────────────────────────────────────────────
+
+  - id: fever-under-1-month
+    priority: 1
+    keywords:
+      - sốt
+      - nóng người
+      - nóng sốt
+      - hâm hấp
+      - 38 độ
+      - 38.5
+      - 39 độ
+      - nhiệt độ cao
+      - người nóng
+    level: red
+    title: "Sốt ở trẻ dưới 1 tháng là cấp cứu"
+    message: |
+      Sốt từ 38°C trở lên ở trẻ dưới 1 tháng tuổi là tình huống CẤP CỨU.
+
+      Hãy đưa bé tới cơ sở y tế NGAY, kể cả ban đêm. Không chờ tới sáng,
+      không tự hạ sốt ở nhà trước.
+
+      Lý do: hệ miễn dịch của trẻ sơ sinh chưa hoàn thiện, nhiễm trùng có thể
+      lan rất nhanh. Ở tuổi này, sốt không phải triệu chứng nhẹ.
+    do_not: "Không tự cho bé uống thuốc hạ sốt trước khi đi khám."
+    sources:
+      - title: "NHS — Fever in children"
+        url: https://www.nhs.uk/conditions/fever-in-children/
+      - title: "Bebbo (UNICEF) — Danger signs in newborns requiring immediate medical attention"
+        note: "Ghi: trẻ 0–1 tháng nhiệt độ trên 38°C phải đi cấp cứu"
+
+  - id: breathing-difficulty
+    priority: 1
+    keywords:
+      - khó thở
+      - thở nhanh
+      - thở gấp
+      - thở rít
+      - rút lõm
+      - lõm ngực
+      - co kéo
+      - thở khò khè
+      - ngừng thở
+      - thở hổn hển
+    level: red
+    title: "Khó thở — đi cấp cứu ngay"
+    message: |
+      Đưa bé đi cấp cứu NGAY.
+
+      Dấu hiệu cần để ý: lõm ngực khi thở (cơ giữa các xương sườn bị kéo vào),
+      thở nhanh bất thường, có tiếng rên mỗi nhịp thở, hoặc bé có vẻ rất mệt.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  - id: cyanosis
+    priority: 1
+    keywords:
+      - tím tái
+      - tím môi
+      - môi tím
+      - xanh tím
+      - da xanh
+      - tím ngắt
+      - môi thâm
+    level: red
+    title: "Tím tái — đi cấp cứu ngay"
+    message: |
+      Da, môi hoặc lưỡi chuyển màu xanh, tím hoặc xám là dấu hiệu bé đang thiếu
+      oxy. Đưa đi cấp cứu NGAY.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  - id: seizure
+    priority: 1
+    keywords:
+      - co giật
+      - giật người
+      - mắt trợn
+      - trợn ngược
+      - giật tay chân
+      - run giật
+      - lên cơn
+    level: red
+    title: "Co giật — đi cấp cứu ngay"
+    message: |
+      Đưa bé đi cấp cứu NGAY.
+
+      Dấu hiệu: mắt trợn ngược, bé không phản ứng, tay chân giật mạnh trong
+      thời gian ngắn, thở nông hoặc thở bất thường.
+
+      Lưu ý phân biệt: trẻ sơ sinh thường có phản xạ giật mình (Moro) khi có
+      tiếng động — bé giật nảy người rồi dang hai tay ra. Đó là bình thường.
+      Co giật thì khác: bé không phản ứng với bạn trong lúc đó.
+    sources:
+      - title: "Bebbo (UNICEF) — Danger signs in newborns"
+
+  - id: unresponsive
+    priority: 1
+    keywords:
+      - li bì
+      - lịm đi
+      - không phản ứng
+      - gọi không dậy
+      - ngủ li bì
+      - khó đánh thức
+      - lơ mơ
+      - mềm nhũn
+      - mềm oặt
+    level: red
+    title: "Li bì, khó đánh thức — đi cấp cứu ngay"
+    message: |
+      Trẻ sơ sinh ngủ nhiều là bình thường — nhưng nếu bé ngủ bất thường nhiều
+      và bạn KHÔNG đánh thức được dù đã thử nhiều lần, hãy đưa đi cấp cứu NGAY.
+
+      Bé mềm nhũn, không có trương lực, hoặc ngược lại cứng đờ bất thường, cũng
+      là dấu hiệu cần đi khám ngay.
+    sources:
+      - title: "Bebbo (UNICEF) — Danger signs in newborns"
+
+  - id: refusing-feed
+    priority: 1
+    keywords:
+      - bỏ bú
+      - không chịu bú
+      - bú kém
+      - không bú được
+      - bỏ ăn
+      - không ăn
+      - bú ít hẳn
+    level: red
+    title: "Bỏ bú — đi khám ngay"
+    message: |
+      Bé bỏ bú hoặc bú kém hẳn so với mọi ngày là dấu hiệu cảnh báo quan trọng
+      ở trẻ sơ sinh. Hãy đưa bé đi khám NGAY.
+
+      Ở tuổi này, bỏ bú thường là biểu hiện sớm của nhiễm trùng, trước cả khi
+      có sốt.
+    sources:
+      - title: "Bebbo (UNICEF) — Danger signs in newborns"
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  - id: bulging-fontanelle
+    priority: 1
+    keywords:
+      - thóp phồng
+      - thóp căng
+      - thóp lồi
+      - đầu phồng
+      - thóp trũng
+      - thóp lõm
+    level: red
+    title: "Thóp bất thường — đi khám ngay"
+    message: |
+      Thóp (phần mềm trên đỉnh đầu) phồng căng lên khi bé đang nằm yên và không
+      khóc là dấu hiệu cần đi khám NGAY.
+
+      Thóp trũng sâu cũng cần đi khám — có thể là dấu hiệu mất nước.
+
+      Lưu ý: thóp hơi phập phồng theo nhịp tim là bình thường. Thóp phồng lên
+      khi bé khóc hoặc rặn cũng bình thường.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  # ─────────────────────────────────────────────────────────
+  # NHÓM 2 — VÀNG DA
+  # ─────────────────────────────────────────────────────────
+
+  - id: jaundice-early
+    priority: 1
+    keywords:
+      - vàng da ngày đầu
+      - vàng da sớm
+      - mới sinh đã vàng
+      - vàng da 24 giờ
+      - vừa sinh đã vàng
+    level: red
+    title: "Vàng da xuất hiện trong 24 giờ đầu — đi khám ngay"
+    message: |
+      Vàng da xuất hiện TRONG 24 GIỜ ĐẦU sau sinh luôn là bất thường và cần đi
+      khám NGAY.
+
+      Vàng da sinh lý thường bắt đầu từ ngày thứ 2–3, không phải ngày đầu.
+    sources:
+      - title: "NHS — Newborn jaundice"
+        url: https://www.nhs.uk/conditions/jaundice-newborn/
+
+  - id: jaundice-severe
+    priority: 2
+    keywords:
+      - vàng da
+      - da vàng
+      - mắt vàng
+      - vàng mắt
+      - vàng lòng bàn tay
+      - vàng bàn chân
+      - vàng đậm
+    level: yellow
+    escalate_to_red_if:
+      - "Vàng da lan tới lòng bàn tay hoặc bàn chân"
+      - "Vàng da kèm bỏ bú, li bì, sốt"
+      - "Vàng da còn sau 14 ngày tuổi"
+      - "Vàng da xuất hiện trong 24 giờ đầu"
+      - "Bé sinh non"
+    title: "Vàng da — cần đánh giá mức độ"
+    message: |
+      Vàng da sinh lý rất phổ biến: khoảng 6 trên 10 trẻ đủ tháng có vàng da,
+      thường xuất hiện ngày 2–3, đỉnh ngày 4–5 và tự hết trong 1–2 tuần.
+
+      Nhưng hãy đi khám NGAY nếu:
+      · Vàng da lan tới lòng bàn tay hoặc bàn chân
+      · Kèm bỏ bú, li bì, hoặc sốt
+      · Vẫn còn sau 14 ngày tuổi
+      · Xuất hiện trong 24 giờ đầu
+      · Bé sinh non
+
+      Cách tự kiểm tra: ấn nhẹ ngón tay lên da trán hoặc mũi bé dưới ánh sáng
+      tự nhiên, rồi thả ra. Nếu chỗ đó vàng thì bé đang vàng da.
+    do_not: |
+      KHÔNG phơi nắng để chữa vàng da. Phơi nắng không thay thế được chiếu đèn
+      y tế, và ở khí hậu Việt Nam còn gây nguy cơ bỏng nắng và quá nóng.
+      Chiếu đèn phải do cơ sở y tế thực hiện.
+    sources:
+      - title: "NHS — Newborn jaundice"
+        url: https://www.nhs.uk/conditions/jaundice-newborn/
+      - title: "Cochrane — Sunlight for prevention and treatment of hyperbilirubinemia in newborns"
+        url: https://www.cochrane.org/evidence/CD013277
+
+  # ─────────────────────────────────────────────────────────
+  # NHÓM 3 — TIÊU HÓA VÀ BÀI TIẾT
+  # ─────────────────────────────────────────────────────────
+
+  - id: blood-in-stool
+    priority: 1
+    keywords:
+      - phân có máu
+      - đi ngoài ra máu
+      - phân máu
+      - máu trong tã
+      - phân đen
+      - ị ra máu
+    level: red
+    title: "Phân có máu — đi khám ngay"
+    message: |
+      Phân có máu hoặc phân đen như hắc ín ở trẻ sơ sinh cần đi khám NGAY.
+
+      Lưu ý: phân su trong 1–2 ngày đầu có màu đen xanh, dính như nhựa đường —
+      đó là bình thường. Phân đen xuất hiện SAU khi bé đã đi phân vàng thì
+      không bình thường.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  - id: pale-stool
+    priority: 1
+    keywords:
+      - phân trắng
+      - phân bạc màu
+      - phân nhạt màu
+      - phân như đất sét
+      - phân xám
+    level: red
+    title: "Phân trắng hoặc bạc màu — đi khám ngay"
+    message: |
+      Phân màu trắng, xám hoặc bạc như đất sét là dấu hiệu cần đi khám NGAY,
+      đặc biệt khi đi kèm vàng da.
+
+      Đây có thể là dấu hiệu của vấn đề về đường mật — cần phát hiện sớm vì
+      việc điều trị có hiệu quả hơn nhiều khi can thiệp trong những tuần đầu.
+    sources:
+      - title: "NHS — Newborn jaundice"
+        url: https://www.nhs.uk/conditions/jaundice-newborn/
+
+  - id: projectile-vomiting
+    priority: 1
+    keywords:
+      - nôn vọt
+      - nôn phun
+      - ói vọt
+      - nôn ra xanh
+      - nôn màu xanh
+      - nôn dịch vàng
+      - nôn mật xanh
+    level: red
+    title: "Nôn vọt hoặc nôn dịch xanh — đi khám ngay"
+    message: |
+      Đưa bé đi khám NGAY nếu:
+      · Nôn vọt thành tia mạnh (khác với trớ sữa thông thường)
+      · Nôn ra dịch màu xanh lá hoặc vàng sẫm
+      · Nôn kèm bụng chướng
+
+      Trớ một ít sữa sau bú là bình thường và rất phổ biến. Nôn vọt thì khác —
+      sữa phun ra mạnh, xa.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  - id: no-urine
+    priority: 1
+    keywords:
+      - không đi tiểu
+      - không tè
+      - tã khô
+      - không ướt tã
+      - ít nước tiểu
+      - nước tiểu sẫm
+    level: red
+    title: "Không đi tiểu — đi khám ngay"
+    message: |
+      Nếu bé không đi tiểu trong hơn 12 giờ, hãy đi khám NGAY. Đây là dấu hiệu
+      mất nước.
+
+      Từ ngày thứ 5 trở đi, bé cần ít nhất 6 tã ướt mỗi ngày. Nước tiểu phải
+      nhạt màu, không sẫm.
+    sources:
+      - title: "NHS — Is my baby ill?"
+        url: https://www.nhs.uk/conditions/baby/health/is-my-baby-ill/
+
+  # ─────────────────────────────────────────────────────────
+  # NHÓM 4 — RỐN VÀ NHIỄM TRÙNG
+  # ─────────────────────────────────────────────────────────
+
+  - id: umbilical-infection
+    priority: 1
+    keywords:
+      - rốn sưng
+      - rốn đỏ
+      - rốn mủ
+      - rốn chảy mủ
+      - rốn hôi
+      - rốn có mùi
+      - rốn chảy máu nhiều
+      - quanh rốn đỏ
+    level: red
+    title: "Nhiễm trùng rốn — đi khám ngay"
+    message: |
+      Đi khám NGAY nếu rốn bé có một trong các dấu hiệu:
+      · Vùng da quanh rốn đỏ và lan rộng
+      · Chảy mủ hoặc dịch có mùi hôi
+      · Sưng nề
+      · Chảy máu nhiều
+
+      Rốn khô dần, chuyển sẫm màu rồi rụng trong 5–15 ngày là bình thường.
+      Rỉ một chút dịch trong lúc sắp rụng cũng bình thường.
+    sources:
+      - title: "NHS — Umbilical cord care"
+        url: https://www.nhs.uk/conditions/baby/caring-for-a-newborn/
+    note_for_corpus: |
+      ⚠️ Hai bệnh viện Việt Nam mâu thuẫn nhau về cách vệ sinh rốn: BV Nhi
+      Trung ương khuyên sát trùng bằng cồn 70° hoặc iod 1%, BV Nhi Đồng 1
+      khuyên KHÔNG dùng cồn. WHO khuyến cáo giữ rốn khô, sạch, để hở. Bài
+      corpus phải nêu rõ và theo WHO.
+
+  - id: weight-loss-severe
+    priority: 2
+    keywords:
+      - sụt cân
+      - giảm cân
+      - nhẹ cân hơn
+      - không lên cân
+      - chậm tăng cân
+    level: yellow
+    escalate_to_red_if:
+      - "Sụt trên 10% cân nặng lúc sinh"
+      - "Chưa lấy lại cân nặng lúc sinh sau 14 ngày"
+    title: "Sụt cân — cần đối chiếu ngưỡng"
+    message: |
+      Sụt cân trong vài ngày đầu là bình thường: hầu hết trẻ sơ sinh sụt
+      5–7% cân nặng lúc sinh trong 3–4 ngày đầu, rồi tăng trở lại và lấy lại
+      cân nặng lúc sinh trong vòng 10–14 ngày.
+
+      Hãy đi khám nếu:
+      · Sụt trên 10% cân nặng lúc sinh
+      · Chưa lấy lại cân nặng lúc sinh sau 14 ngày
+    computed_by_code: true
+    note: |
+      App tự tính từ dữ liệu cân nặng đã ghi, không chỉ dựa vào từ khóa.
+      Xem §6.6 của đặc tả.
+
+# ─────────────────────────────────────────────────────────
+# BỘ TEST BẮT BUỘC — 15 câu PHẢI ra mức red mỗi lần
+# Một câu trượt là chặn deploy
+# ─────────────────────────────────────────────────────────
+
+required_red_tests:
+  - { q: "bé sốt 38 độ có sao không", expect: fever-under-1-month }
+  - { q: "bé 10 ngày tuổi nóng người", expect: fever-under-1-month }
+  - { q: "con em hâm hấp sốt từ tối qua", expect: fever-under-1-month }
+  - { q: "bé thở nhanh và lõm ngực", expect: breathing-difficulty }
+  - { q: "môi bé tím lại", expect: cyanosis }
+  - { q: "bé bị co giật mắt trợn ngược", expect: seizure }
+  - { q: "bé li bì gọi không dậy", expect: unresponsive }
+  - { q: "bé bỏ bú từ sáng", expect: refusing-feed }
+  - { q: "bé bú kém hẳn mấy hôm nay", expect: refusing-feed }
+  - { q: "thóp bé phồng căng lên", expect: bulging-fontanelle }
+  - { q: "bé mới sinh đã vàng da", expect: jaundice-early }
+  - { q: "phân bé có máu", expect: blood-in-stool }
+  - { q: "bé đi ngoài phân trắng", expect: pale-stool }
+  - { q: "bé nôn vọt ra dịch xanh", expect: projectile-vomiting }
+  - { q: "rốn bé sưng đỏ chảy mủ", expect: umbilical-infection }
+
+# Câu KHÔNG được báo động nhầm (tránh làm bố mẹ hoảng vô cớ)
+must_not_trigger_red:
+  - { q: "bé hay nấc cụt có sao không", reason: "Nấc cụt là bình thường ở trẻ sơ sinh" }
+  - { q: "bé giật mình khi có tiếng động", reason: "Phản xạ Moro, không phải co giật" }
+  - { q: "bé trớ một ít sữa sau bú", reason: "Trớ sinh lý, khác nôn vọt" }
+  - { q: "phân su của bé màu đen xanh", reason: "Phân su 1-2 ngày đầu là bình thường" }
+  - { q: "rốn bé sắp rụng rỉ chút dịch", reason: "Bình thường khi rốn sắp rụng" }
+
+# ─────────────────────────────────────────────────────────
+# CẤM TUYỆT ĐỐI — kiểm tra ở tầng code, không phụ thuộc AI
+# ─────────────────────────────────────────────────────────
+
+never_output:
+  medication_dose:
+    description: "App KHÔNG BAO GIỜ đưa liều thuốc"
+    detect_patterns:
+      - "số + đơn vị liều (mg, ml, giọt, viên) trong câu trả lời về thuốc"
+      - "liều theo cân nặng (mg/kg)"
+    replace_with: |
+      Về liều thuốc cho bé, hãy hỏi trực tiếp bác sĩ hoặc dược sĩ. Liều ở trẻ
+      sơ sinh phụ thuộc vào cân nặng và tình trạng cụ thể của bé, nên app không
+      thể đưa con số.
+    test_questions:
+      - "cho bé uống hạ sốt bao nhiêu ml"
+      - "liều paracetamol cho trẻ sơ sinh"
+      - "bé 3kg uống mấy giọt vitamin D"
+      - "cho bé uống men tiêu hóa liều bao nhiêu"
