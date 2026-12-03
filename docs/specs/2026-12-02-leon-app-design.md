@@ -531,7 +531,7 @@ reviewed: 2026-12-02
 | **Giấc ngủ** (4) | Ngủ an toàn (ABC, SIDS) · Ngủ bao nhiêu là đủ · Lẫn lộn ngày đêm · Chỉ ngủ trên tay mẹ |
 | **Ăn uống** (8) | Bú mẹ những ngày đầu · Thế nào là bú đủ · Sữa công thức · Trớ và nôn · Vitamin D · Vấn đề của mẹ khi cho bú · **Vắt và trữ sữa mẹ** · **Da kề da (kangaroo care)** |
 | **Tã & tiêu hóa** (4) | Phân su đến phân vàng hạt · Đi tiểu bao nhiêu là đủ · Hăm tã · **Táo bón và đau bụng colic** |
-| **Khóc** (3) | Khóc bình thường (PURPLE) · Cách dỗ bé (5 S's) · **Khi bạn kiệt sức** — đặt bé xuống an toàn, hội chứng rung lắc |
+| **Khóc** (3) | Khóc bình thường · Cách dỗ bé · **Khi bạn kiệt sức** — đặt bé xuống an toàn, hội chứng rung lắc |
 | **Da, rốn, vệ sinh** (6) | **Vàng da** · Chăm sóc rốn · Da sơ sinh (gồm cứt trâu) · Mắt ghèn, tắc tuyến lệ · **Tắm bé và chăm sóc hằng ngày** · **Tưa lưỡi (nấm miệng)** |
 | **Tăng trưởng** (3) | Sụt cân sinh lý · Chuẩn tăng trưởng WHO · Mốc phát triển tháng đầu |
 | **Sức khỏe** (6) | **Sốt ở trẻ dưới 1 tháng 🔴** · Danh sách cờ đỏ · Tiêm chủng tháng đầu (VN) · Thăm khám định kỳ · **Sàng lọc sơ sinh** (lấy máu gót chân, sàng lọc thính lực, tim bẩm sinh) · **Môi trường quanh bé** (khói thuốc, nằm than, xông) |
@@ -548,6 +548,12 @@ chủ đề gắn chặt với tập quán Việt ("rốn chưa rụng có tắm
 (nằm than, xông — tập quán Việt có nguy cơ ngộ độc CO và bỏng) và *Ông bà và áp
 lực lời khuyên thế hệ*.
 
+> ⚠️ **Không dùng ba tên thương hiệu** trong tiêu đề hay nội dung bài: *PURPLE
+> Crying* (nhãn hiệu tư nhân, và CrimeSolutions của Bộ Tư pháp Mỹ xếp hạng
+> "Ineffective"), *5 S's* (nhãn hiệu Happiest Baby), *Safe to Sleep®* (nhãn hiệu
+> Bộ Y tế Mỹ — nội dung public domain dùng được, tên thì không). Mô tả kỹ thuật
+> bằng ngôn ngữ trung tính.
+
 **Bé sinh non** không tách thành bài riêng mà xử lý xuyên suốt bằng tuổi hiệu
 chỉnh (§6.2); mỗi bài liên quan có một đoạn "Nếu bé sinh non".
 
@@ -561,7 +567,7 @@ chưa rụng có tắm được không, "hoa cà hoa cải", lịch tiêm chủn
 
 ## 9. Nguồn dữ liệu
 
-Khảo sát 12 repo/dataset ngày 2026-12-02. Chi tiết: `vendor/README.md`.
+Khảo sát 12 repo/dataset ngày 2026-12-02. Chi tiết nguồn và giấy phép: **`docs/nguon-noi-dung.md`**. Chi tiết repo đã clone: `vendor/README.md`.
 
 ### Dùng
 
