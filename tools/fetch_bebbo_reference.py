@@ -125,7 +125,6 @@ def main() -> None:
 
     (OUT / "chu-de-thang-dau.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # Giữ lại tiêu đề + metadata, KHÔNG giữ body
     (OUT / "titles.json").write_text(
         json.dumps(
             [
@@ -143,9 +142,33 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    # Nội dung đầy đủ — làm nguyên liệu thô để viết lại bằng tiếng Việt.
+    # KHÔNG đưa thẳng vào app: body là HTML tiếng Anh, chưa theo cấu trúc
+    # 🟢🟡🔴 của Leon App và chưa có ngữ cảnh Việt Nam.
+    (OUT / "articles-full.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": a.get("id"),
+                    "title": a.get("title"),
+                    "category": categories.get(a.get("category")),
+                    "summary": a.get("summary"),
+                    "body": a.get("body"),
+                    "premature": a.get("premature"),
+                    "related_articles": a.get("related_articles"),
+                }
+                for a in matched
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     print(f"\nXong → {OUT}")
     print("  chu-de-thang-dau.md   (danh mục đối chiếu)")
-    print("  titles.json           (tiêu đề + tóm tắt, KHÔNG có body)")
+    print("  titles.json           (tiêu đề + tóm tắt)")
+    print("  articles-full.json    (nội dung đầy đủ — nguyên liệu viết lại)")
     print("  taxonomies.json")
 
 

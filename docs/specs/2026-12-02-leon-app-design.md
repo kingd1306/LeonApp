@@ -516,8 +516,10 @@ Khảo sát 12 repo/dataset ngày 2026-12-02. Chi tiết: `vendor/README.md`.
 | Bảng LMS theo từng ngày (cân nặng, chiều dài, vòng đầu) | **who.int → "Expanded tables"** | CC BY-NC-SA 3.0 IGO — ghi credit "WHO Child Growth Standards (2006)" |
 | Cấu trúc schema nhật ký | `bckenstler/finnberry` | **MIT** — nguồn duy nhất được phép sao chép trực tiếp |
 | Công thức LMS → z-score | `albertferre/baby-growth-chart` | MIT (code) |
-| Khung phân loại tuổi (`buffer_days`, tràn giai đoạn) | Bebbo (UNICEF) | Chỉ lấy ý tưởng |
-| Danh mục chủ đề 0–1 tháng | Tiêu đề bài Bebbo + mốc BabyStepsJs + dàn ý `baby-guide` | Chỉ lấy **tên chủ đề** |
+| Khung phân loại tuổi (`buffer_days`, tràn giai đoạn) | Bebbo (UNICEF) | Ý tưởng |
+| **Nguyên liệu thô cho corpus** — 377 bài, ~190.000 từ | Bebbo (UNICEF) | Viết lại tiếng Việt theo §9.1, không dịch nguyên văn |
+| Dàn ý + danh mục nguồn gốc | `baby-guide` | Thứ tự ưu tiên chủ đề + ~20 link AAP/NHS/CDC đã kiểm chứng |
+| Danh mục chủ đề bổ sung | Tiêu đề bài Bebbo + mốc BabyStepsJs | Dẫn tới 7 bài bổ sung ở §8 |
 | Khung câu hỏi + phân loại mức khẩn | **NHS Start for Life / "Is my baby ill?"** | **OGL v3** — thoáng nhất |
 | Mốc phát triển | CDC "Learn the Signs. Act Early." | Public domain |
 
@@ -525,20 +527,22 @@ Khảo sát 12 repo/dataset ngày 2026-12-02. Chi tiết: `vendor/README.md`.
 
 | Nguồn | Lý do |
 |---|---|
-| **Nội dung bài viết Bebbo** | API mở không cần auth, 377 bài cho tháng đầu — nhưng điều khoản ghi *"not for commercial use... personal, domestic and private use"*, và UNICEF **không sở hữu toàn bộ** (cấp phép từ Raising Children Network Australia). **Không đưa nội dung vào app.** Muốn dùng phải xin phép UNICEF ECAR bằng văn bản. Xem cách dùng hợp lệ ở §9.1 |
-| **Nội dung `baby-guide`** | Không có LICENSE → mọi quyền bảo lưu. Chỉ dùng dàn ý + danh mục nguồn |
-| Code của Bebbo, BabyStepsJs | **GPL-3.0** — copy vào sẽ kéo theo nghĩa vụ copyleft |
+| Code của Bebbo, BabyStepsJs | React Native / D3 — không chạy được với FastAPI + HTMX. Dù sao cũng không dùng lại được dòng nào |
 | `parenting_proj`, `ChildCIdb_v1`, `Parenting_OnlineUsage`, `WHO-growth-charts`, `childdevdata`, `gradual-who-cdc` | Sai lĩnh vực, thiếu giấy phép, hoặc dữ liệu không dùng được. Chi tiết ở `vendor/README.md` |
 
-### 9.1 Bebbo (UNICEF) — dùng làm nguồn đối chiếu, không đưa vào app
+### 9.1 Bebbo (UNICEF) — nguyên liệu thô cho corpus
 
-Nội dung Bebbo **không** nằm trong Leon App. Nhưng API công khai của họ là nguồn
-đối chiếu hợp lệ **khi viết corpus** — đọc để kiểm tra mình có bỏ sót chủ đề nào
-không, không sao chép chữ nào.
+**Phạm vi sử dụng đã chốt:** Leon App là ứng dụng **cá nhân, dùng trong gia
+đình**, truy cập bằng link bí mật, không công khai, không thương mại. Chủ dự án
+quyết định dùng nội dung Bebbo làm nguyên liệu. Điều khoản của Bebbo cũng nêu
+phạm vi *"personal, domestic and private use"*.
+
+> **Điều kiện này thay đổi nếu app được công khai hoặc thương mại hóa.** Khi đó
+> phải xin phép UNICEF ECAR bằng văn bản, hoặc thay toàn bộ corpus bằng nội dung
+> tự viết. Thiết kế giữ nguồn gốc từng bài trong frontmatter để việc đó khả thi.
 
 Công cụ: `tools/fetch_bebbo_reference.py` (chạy lúc soạn nội dung, **không phải
-code của app**). Nó tải tiêu đề + tóm tắt của các bài gắn nhãn tháng đầu, **bỏ
-trường `body`**, ghi vào `vendor/bebbo-reference/` (git bỏ qua).
+code của app**). Ghi vào `vendor/bebbo-reference/` (git bỏ qua).
 
 ```bash
 python3 -I tools/fetch_bebbo_reference.py
@@ -559,6 +563,51 @@ Health Check-ups 1.
 **Kết quả đối chiếu:** phát hiện 7 chủ đề bị bỏ sót, đã bổ sung vào §8. Lỗ hổng
 lớn nhất là **tắm bé** — UNICEF có 7 bài riêng, danh sách ban đầu của ta không có
 bài nào.
+
+**Quy mô nguyên liệu:** 377 bài, trung vị 455 từ, tổng ~190.000 từ
+(`articles-full.json`, 1.4MB).
+
+#### Quy trình viết corpus
+
+Không dịch máy móc cả 377 bài. Phần lớn trong số đó gắn nhãn tháng đầu nhưng
+thực ra bàn chuyện khác (nhiễm độc chì, thời gian dùng màn hình, trò chơi), và
+nội dung gốc là tiếng Anh, theo văn phong quốc tế, chưa có cấu trúc 🟢🟡🔴 cùng
+giọng trấn an mà §1 yêu cầu.
+
+```
+37 chủ đề (§8)
+   │
+   ├─ 1. Với mỗi chủ đề, chọn 1–4 bài Bebbo khớp nhất
+   │     + đối chiếu dàn ý của vendor/baby-guide
+   │
+   ├─ 2. LLM viết lại thành tiếng Việt theo đúng khuôn của Leon App:
+   │     frontmatter · cấu trúc 🟢🟡🔴 · giọng trấn an · nguồn gốc
+   │
+   ├─ 3. Bổ sung ngữ cảnh Việt Nam — phần Bebbo không có:
+   │     nằm than · xông · kiêng tắm · "hoa cà hoa cải" ·
+   │     rốn chưa rụng có tắm được không · lịch tiêm Bộ Y tế ·
+   │     áp lực lời khuyên từ ông bà
+   │
+   ├─ 4. Đối chiếu số liệu với nguồn gốc (WHO/NHS/CDC/AAP),
+   │     mỗi bài trích link văn bản gốc — không chỉ trích Bebbo
+   │
+   └─ 5. NGƯỜI duyệt từng bài trước khi vào corpus
+```
+
+**Bước 5 không được bỏ qua.** Đây là nội dung y tế cho trẻ sơ sinh; LLM viết lại
+có thể làm sai lệch con số hoặc ngưỡng cảnh báo.
+
+Frontmatter ghi thêm hai trường để truy vết:
+
+```yaml
+derived_from: [bebbo:66196, bebbo:66201]   # nguyên liệu thô
+sources:                                    # nguồn gốc để bố mẹ tự kiểm chứng
+  - title: "NHS — Newborn jaundice"
+    url: https://www.nhs.uk/conditions/jaundice-newborn/
+```
+
+`sources` phải trỏ tới **văn bản gốc của WHO/NHS/CDC/AAP/Bộ Y tế**, không phải
+trỏ tới Bebbo. Bố mẹ cần kiểm chứng được ở nguồn đầu.
 
 ### 9.2 UNICEF SDMX Data Warehouse — số liệu bối cảnh
 

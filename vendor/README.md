@@ -54,18 +54,17 @@ Leon App **tải bản chính thức từ who.int**, không lấy qua repo này.
 
 ---
 
-### `baby-guide/` — ❌ **KHÔNG CÓ LICENSE**
+### `baby-guide/` — không có LICENSE
 ```bash
 git clone --depth 1 https://github.com/saurabnigam/Baby-Development-Guide-for-New-Parents-.git vendor/baby-guide
 ```
 Giáo trình nuôi dạy con 0–18 tuổi, viết tốt và trích nguồn đầy đủ.
 
-⚠️ **Không có file LICENSE → mọi quyền được bảo lưu → KHÔNG dịch, KHÔNG sao chép
-nội dung vào corpus.** Chính repo đó cũng tự ghi nhận trong
-`RED-TEAM-REVIEW.md` mục C1: *"There is no root-level disclaimer, no LICENSE,
-no CONTRIBUTING..."*
+Repo không có file LICENSE (chính họ cũng ghi nhận trong `RED-TEAM-REVIEW.md`
+mục C1). Leon App là app cá nhân dùng trong gia đình nên vẫn dùng làm nguyên
+liệu — xem §9.1 của đặc tả về phạm vi đã chốt và điều kiện thay đổi.
 
-**Dùng để làm gì — chỉ 3 việc:**
+**Dùng để làm gì — 3 việc chính:**
 1. **Dàn ý** — cách chia chủ đề và thứ tự ưu tiên (đặt *ngủ an toàn* và *khóc*
    lên đầu là đúng: đó là hai thứ gây tử vong thật).
 2. **Danh mục nguồn gốc** — ~20 link đã kiểm chứng tới AAP / NHS / CDC
@@ -83,7 +82,7 @@ Các module liên quan tới 0–1 tháng: `03-newborn-0-3-months`,
 
 | Repo | Lý do loại |
 |---|---|
-| `UNICEFECAR/parenting-app-bebbo-mobile` | Code GPL-3.0. **Nội dung cấm dùng thương mại** và UNICEF không sở hữu toàn bộ (cấp phép từ Raising Children Network Australia). 446MB |
+| `UNICEFECAR/parenting-app-bebbo-mobile` | Code React Native không dùng được với FastAPI, repo 446MB. **Nội dung thì vẫn dùng** — lấy qua API công khai bằng `tools/fetch_bebbo_reference.py`, không cần giữ repo |
 | `langcog/parenting_proj` | Thang đo *thái độ* nuôi dạy con (Likert), không có câu hỏi y khoa. 424MB |
 | `BiDAlab/ChildCIdb_v1` | Repo không chứa dữ liệu. Trẻ 18 tháng–8 tuổi, cử chỉ chạm tablet |
 | `SALT-NLP/Parenting_OnlineUsage` | MIT chỉ phủ repo, không phủ nội dung Reddit. Chỉ 4,6% liên quan 0–1 tháng |
