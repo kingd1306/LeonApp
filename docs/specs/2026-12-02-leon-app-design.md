@@ -560,6 +560,79 @@ Health Check-ups 1.
 lớn nhất là **tắm bé** — UNICEF có 7 bài riêng, danh sách ban đầu của ta không có
 bài nào.
 
+### 9.2 UNICEF SDMX Data Warehouse — số liệu bối cảnh
+
+**Dùng, nhưng rất hẹp.** API miễn phí, không cần khóa, dữ liệu theo **CC BY 3.0 IGO**
+(cho phép cả dùng thương mại — khác với nội dung website data.unicef.org vốn là
+CC BY-**NC**).
+
+```
+https://sdmx.data.unicef.org/ws/public/sdmxapi/rest
+  /data/UNICEF,GLOBAL_DATAFLOW,1.0/{AREA}.{INDICATOR}._T._T._T/?format=csv
+```
+
+Công cụ: `tools/fetch_unicef_stats.py` → `corpus/reference/context-stats.json`.
+**Tải lúc soạn nội dung, không gọi lúc chạy app** — dữ liệu cập nhật ~1 lần/năm,
+chỉ vài trăm byte; gọi API lúc runtime chỉ thêm độ trễ và thêm điểm hỏng.
+
+**Phạm vi địa lý — mặc định là toàn cầu, không phải Việt Nam.**
+Lấy ba mức: `WORLD_UNICEF` → `UNICEF_EAP` (Đông Á & TBD) → `VNM`. Có số toàn cầu
+bên cạnh thì câu trấn an mạnh hơn hẳn: khó khăn khi nuôi con là chuyện chung của
+mọi bà mẹ, không phải "Việt Nam kém". **Chỉ tiêm chủng mới giới hạn ở Việt Nam**,
+vì lịch tiêm là chuyện quốc gia. Không phải chỉ số nào cũng có đủ ba mức — thiếu
+mức nào thì bỏ qua mức đó.
+
+| Chỉ số | Toàn cầu | Đông Á & TBD | Việt Nam |
+|---|---|---|---|
+| Bú mẹ trong 1 giờ đầu | 48,8% | — | 23,5% |
+| **Bú mẹ hoàn toàn 6 tháng đầu** | 47,3% | 37,4% | **45,4%** |
+| Bú mẹ hoàn toàn 2 ngày đầu | 71,3% | — | 37,1% |
+| Bú hỗn hợp sữa công thức (0–5 tháng) | 18,5% | 47,9% | 27,7% |
+| Nhẹ cân lúc sinh (<2500g) | — | 8,5% | 6,3% |
+| Sinh mổ | — | — | 34,4% |
+| Sinh tại cơ sở y tế | — | 97,6% | 96,3% |
+| Tiêm lao BCG | *(chỉ VN)* | | 96,0% |
+| **Viêm gan B trong 24 giờ đầu** | *(chỉ VN)* | | **86,0%** |
+
+**Hai điểm đáng dùng nhất:**
+1. **Bú mẹ hoàn toàn 6 tháng: Việt Nam 45,4% — cao hơn trung bình khu vực (37,4%)
+   và sát trung bình toàn cầu (47,3%).** Dùng để trấn an mẹ đang mặc cảm vì phải
+   cho bú thêm sữa công thức: chưa tới một nửa bà mẹ trên thế giới làm được điều
+   đó.
+2. **Viêm gan B 24 giờ đầu chỉ 86%, trong khi BCG đạt 96%.** Đây là mũi hay bị bỏ
+   sót nhất ở Việt Nam, và nó phải tiêm **trong ngày đầu tiên** → thuộc về
+   `timeline/day-01.md`. Đây là chỉ số duy nhất có **giá trị hành động** thật sự.
+
+**Cố ý loại 3 chỉ số tử vong** (`CME_MRM0`, `CME_SBR`, `CME_TMM0`). Đưa tỉ suất
+tử vong sơ sinh trước mắt bố mẹ có con vài ngày tuổi là gây hoảng loạn mà không
+có giá trị cá nhân nào.
+
+**Dùng ở đúng 2 chỗ:**
+1. `corpus/timeline/` — một câu bối cảnh ở các ngày nhạy cảm
+2. Chân trang các bài về bú mẹ — khối *"Bạn không đơn độc"*
+
+**Không dùng** trong nhật ký và theo dõi tăng trưởng. Đây là thống kê **cấp dân
+số** (đơn vị: quốc gia × năm), còn câu hỏi của bố mẹ là **một em bé × một ngày**.
+Không có phép biến đổi nào đi từ cái này sang cái kia; ghép vào sẽ khiến bố mẹ
+tưởng app đang đánh giá con họ.
+
+**Nghĩa vụ ghi nguồn (bắt buộc):** mỗi chỗ hiện số phải kèm nguồn + năm + link
+giấy phép — *"Nguồn: UNICEF Data Warehouse, 2025. Giấy phép CC BY 3.0 IGO."*
+**Không dùng tên hay logo UNICEF** theo cách gợi ý họ bảo trợ app.
+
+⚠️ **Việc cần làm trước khi phát hành:** `data.unicef.org` chặn truy cập tự động
+bằng Cloudflare, nên câu giấy phép chưa được đọc nguyên văn từ trang gốc. Cần mở
+trình duyệt xác nhận một lần.
+
+### Không dùng — các nguồn UNICEF khác
+
+| Nguồn | Lý do |
+|---|---|
+| `data.unicef.org/open-data/` | Trang chính sách, không phải API. Nội dung website là CC BY-**NC** |
+| **MICS API** | Phải đăng ký + chờ duyệt để lấy microdata. Mọi chỉ số VN cần thiết đã có sẵn miễn phí qua SDMX |
+| `api-evangelist/unicef-data` | Repo chỉ có 1 README của bên thứ ba, tự khai *"This is not our API"*. 24 "API" nó liệt kê đều là API bản đồ GeoSight |
+| **RDM API** | **Reference Data Manager** — registry metadata nội bộ sau cổng đăng nhập Microsoft của UNICEF. Chỉ chứa định nghĩa chỉ số, không chứa giá trị |
+
 ### Để dành cho bản mở rộng tương lai
 
 Hai bộ dữ liệu hỏi-đáp y khoa, **không dùng trong v1** nhưng ghi lại để tham khảo

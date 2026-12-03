@@ -1,0 +1,173 @@
+{
+  "_about": "Số liệu bối cảnh để TRẤN AN, không phải để đánh giá một em bé cụ thể. Chỉ dùng trong corpus/timeline và chân trang bài về bú mẹ. KHÔNG dùng trong nhật ký và theo dõi tăng trưởng.",
+  "_source": "UNICEF Data Warehouse (SDMX)",
+  "_license": "CC BY 3.0 IGO — https://creativecommons.org/licenses/by/3.0/igo/",
+  "_attribution_required": "Nguồn: UNICEF Data Warehouse, {year}. Giấy phép CC BY 3.0 IGO.",
+  "_fetched_at": "2026-12-03",
+  "indicators": {
+    "NT_BF_EIBF": {
+      "label_vi": "Bú mẹ trong 1 giờ đầu sau sinh",
+      "areas": {
+        "WORLD_UNICEF": {
+          "year": 2025,
+          "value": 48.8,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Toàn cầu"
+        },
+        "VNM": {
+          "year": 2020,
+          "value": 23.5,
+          "unit": "PCNT",
+          "source": "Survey measuring Viet Nam Sustainable Development Goal indicators on  Children and Women 2020-2021  Survey Findings Report. Ha Noi  Viet Nam  General Statistics Office",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "NT_BF_EXBF": {
+      "label_vi": "Bú mẹ hoàn toàn trong 6 tháng đầu",
+      "areas": {
+        "WORLD_UNICEF": {
+          "year": 2025,
+          "value": 47.3,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Toàn cầu"
+        },
+        "UNICEF_EAP": {
+          "year": 2025,
+          "value": 37.4,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Đông Á và Thái Bình Dương"
+        },
+        "VNM": {
+          "year": 2020,
+          "value": 45.4,
+          "unit": "PCNT",
+          "source": "Survey measuring Viet Nam Sustainable Development Goal indicators on  Children and Women 2020-2021  Survey Findings Report. Ha Noi  Viet Nam  General Statistics Office",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "NT_BF_EXBF_2D": {
+      "label_vi": "Bú mẹ hoàn toàn 2 ngày đầu sau sinh",
+      "areas": {
+        "WORLD_UNICEF": {
+          "year": 2025,
+          "value": 71.3,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Toàn cầu"
+        },
+        "VNM": {
+          "year": 2020,
+          "value": 37.1,
+          "unit": "PCNT",
+          "source": "Survey measuring Viet Nam Sustainable Development Goal indicators on  Children and Women 2020-2021  Survey Findings Report. Ha Noi  Viet Nam  General Statistics Office",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "NT_BF_MIXMF": {
+      "label_vi": "Trẻ 0–5 tháng bú hỗn hợp sữa công thức",
+      "areas": {
+        "WORLD_UNICEF": {
+          "year": 2025,
+          "value": 18.5,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Toàn cầu"
+        },
+        "UNICEF_EAP": {
+          "year": 2025,
+          "value": 47.9,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Đông Á và Thái Bình Dương"
+        },
+        "VNM": {
+          "year": 2020,
+          "value": 27.7,
+          "unit": "PCNT",
+          "source": "Survey measuring Viet Nam Sustainable Development Goal indicators on  Children and Women 2020-2021  Survey Findings Report. Ha Noi  Viet Nam  General Statistics Office",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "NT_BW_LBW": {
+      "label_vi": "Trẻ nhẹ cân lúc sinh (dưới 2500g)",
+      "areas": {
+        "UNICEF_EAP": {
+          "year": 2020,
+          "value": 8.5,
+          "unit": "PCNT",
+          "source": null,
+          "area_label_vi": "Đông Á và Thái Bình Dương"
+        },
+        "VNM": {
+          "year": 2020,
+          "value": 6.3,
+          "unit": "PCNT",
+          "source": "CMRS_SERIES_LBW.csv",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "MNCH_CSEC": {
+      "label_vi": "Tỉ lệ sinh mổ",
+      "areas": {
+        "VNM": {
+          "year": 2021,
+          "value": 34.4,
+          "unit": "PCNT",
+          "source": "Viet Nam Sustainable Development Goal on Children and Women Survey 2020-2021 (Key Indicators)",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "MNCH_INSTDEL": {
+      "label_vi": "Sinh tại cơ sở y tế",
+      "areas": {
+        "UNICEF_EAP": {
+          "year": 2025,
+          "value": 97.6,
+          "unit": "PCNT",
+          "source": "Population weighted averages calculated by UNICEF using WPP2024 weights",
+          "area_label_vi": "Đông Á và Thái Bình Dương"
+        },
+        "VNM": {
+          "year": 2021,
+          "value": 96.3,
+          "unit": "PCNT",
+          "source": "Viet Nam Sustainable Development Goal on Children and Women Survey 2020-2021 (Key Indicators)",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "IM_BCG": {
+      "label_vi": "Tiêm vắc-xin lao (BCG)",
+      "areas": {
+        "VNM": {
+          "year": 2025,
+          "value": 96.0,
+          "unit": "PCNT",
+          "source": "WHO/UNICEF estimates of national immunization coverage, 2025 revision",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    },
+    "IM_HEPBB": {
+      "label_vi": "Viêm gan B mũi sơ sinh trong 24 giờ đầu",
+      "areas": {
+        "VNM": {
+          "year": 2025,
+          "value": 86.0,
+          "unit": "PCNT",
+          "source": "WHO/UNICEF estimates of national immunization coverage, 2025 revision",
+          "area_label_vi": "Việt Nam"
+        }
+      }
+    }
+  }
+}
