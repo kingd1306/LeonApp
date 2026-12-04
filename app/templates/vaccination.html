@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}Tiêm chủng — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -128,3 +129,5 @@
      cho rằng đó chắc chắn là phản ứng vắc-xin.</p>
 </footer>
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

@@ -42,6 +42,8 @@
     <path d="M19.8 14.2A7.6 7.6 0 0 1 9.8 4.2a7.9 7.9 0 1 0 10 10Z"/>
   {%- elif name == 'ngay' -%}
     <circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+  {%- elif name == 'tummy' -%}
+    <path d="M3 15.5h4.2l1.6-2.6 1.8 4.4 2.1-7 1.7 5.2 1.3-2.2H21"/><circle cx="12" cy="6" r="2.4"/>
   {%- elif name == 'dang-chay' -%}
     <circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3 2"/>
   {%- endif -%}
@@ -65,4 +67,49 @@
   </svg>
   <span>{{ label or ten.get(level, 'Chưa có dữ liệu') }}</span>
 </span>
+{%- endmacro %}
+
+{% macro icon_tab(name, size=23) -%}
+<svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true" focusable="false">
+  {%- if name == 'tong-quan' -%}
+    <path d="M3.5 10.6 12 3.8l8.5 6.8V20H3.5Z"/><path d="M9.3 20v-5.6h5.4V20"/>
+  {%- elif name == 'nhat-ky' -%}
+    <path d="M6 3.5h12v17H6Z"/><path d="M6 8H3.5"/><path d="M6 12H3.5"/><path d="M6 16H3.5"/><path d="M9.5 8h5"/><path d="M9.5 12h5"/>
+  {%- elif name == 'tiem-chung' -%}
+    <path d="m15.5 3.5 5 5"/><path d="m18 6-9.3 9.3a2 2 0 0 0-.55 1.05L7.5 20l3.65-.65a2 2 0 0 0 1.05-.55L21.5 9.5"/><path d="m10.5 8.5 5 5"/><path d="M6 17 3 20"/>
+  {%- elif name == 'hoi' -%}
+    <path d="M5 5h14v10H9l-4 4Z"/><path d="M9.8 8.4a2.3 2.3 0 1 1 2.9 2.2v1.1"/><path d="M12.7 13.6h.01"/>
+  {%- elif name == 'tai-khoan' -%}
+    <circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
+{#
+  Thanh tab. Năm chỗ, cố định dưới đáy, luôn trong tầm ngón cái.
+
+  Vì sao năm chứ không phải bảy: app có bảy phần, nhưng quá năm ô thì mỗi ô
+  hẹp hơn vùng chạm của một ngón tay cái. Tăng trưởng nằm trong Tổng quan vì
+  nó CHÍNH LÀ tình trạng của bé; Kiến thức nằm trong Hỏi đáp vì cả hai cùng
+  trả lời một câu "tôi muốn biết một điều".
+#}
+{% macro tabs(token, dang_mo) -%}
+<nav class="tabs" aria-label="Chuyển phần">
+  <div class="tabs-in">
+    {% for key, href, name in [
+      ('tong-quan',  '',            'Tổng quan'),
+      ('nhat-ky',    '/nhat-ky',    'Nhật ký'),
+      ('tiem-chung', '/tiem-chung', 'Tiêm chủng'),
+      ('hoi',        '/hoi',        'Hỏi đáp'),
+      ('tai-khoan',  '/tai-khoan',  'Tài khoản')] %}
+    <a class="tab {% if dang_mo == key %}on{% endif %}"
+       href="/b/{{ token }}{{ href }}"
+       {% if dang_mo == key %}aria-current="page"{% endif %}>
+      {{ icon_tab(key) }}<span>{{ name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</nav>
 {%- endmacro %}

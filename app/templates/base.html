@@ -346,6 +346,82 @@ a.row:hover .ic { color: inherit; }
 .thumb-btn.on .ic { color: inherit; }
 body.has-thumb { padding-bottom: 104px; }
 
+/* Hai lựa chọn ghi giờ, bày cạnh nhau */
+.segs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 18px;
+  border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
+.seg {
+  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--ink-2);
+  font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  border: 0; border-right: 1px solid var(--rule); text-decoration: none;
+}
+.seg:last-child { border-right: 0; }
+.seg[aria-selected="true"] { background: var(--brand); color: var(--on-brand); }
+
+/* ── Thanh tab ─────────────────────────────────────────────────── */
+
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs-in {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  max-width: var(--col); margin-inline: auto;
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; min-height: 58px; padding: 7px 2px 8px;
+  color: var(--ink-3); text-decoration: none;
+  font-size: 11.5px; font-weight: 500; line-height: 1.2; text-align: center;
+  border-top: 2px solid transparent; margin-top: -1px;
+}
+.tab.on { color: var(--brand); border-top-color: var(--brand); }
+html.night .tab.on { color: var(--on-brand); border-top-color: var(--on-brand); }
+.tab:hover { color: var(--ink); }
+body.has-tabs { padding-bottom: 86px; }
+
+/* Thanh ghi nhanh nằm NGAY TRÊN thanh tab, không thay thế nó. */
+.quick { position: fixed; left: 0; right: 0; bottom: 58px; z-index: 39;
+  padding-bottom: env(safe-area-inset-bottom); }
+.quick-in {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  max-width: var(--col); margin-inline: auto; padding: 0 16px 10px;
+}
+.quick form { display: contents; }
+.quick-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 48px; width: 100%;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(18,48,60,.08);
+}
+html.night .quick-btn { box-shadow: none; }
+.quick-btn .ic { color: var(--ink-2); }
+.quick-btn.on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.quick-btn.on .ic { color: inherit; }
+body.has-quick { padding-bottom: 148px; }
+
+/* ── Ô chọn lớn trong tab Nhật ký ──────────────────────────────── */
+
+.picks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pick {
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 96px; padding: 15px 16px;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.pick:hover { border-color: var(--ink-3); }
+.pick .ic { color: var(--ink-2); }
+.pick-name { font-weight: 500; }
+.pick-sub { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.pick.running { border-color: var(--brand); background: var(--ok-bg); }
+html.night .pick.running { background: var(--sunken); }
+.pick.soon { opacity: .55; }
+
 /* ── Biểu mẫu ──────────────────────────────────────────────────── */
 
 .field { display: block; margin: 0 0 16px; }

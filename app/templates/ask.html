@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}Hỏi đáp — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -107,3 +108,5 @@
 
 {% endif %}
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

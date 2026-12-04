@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}{{ article.title }} — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -53,3 +54,5 @@
   <p>Nếu bạn thấy bé có dấu hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.</p>
 </footer>
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

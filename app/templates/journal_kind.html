@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, tabs %}
+{% block title %}{{ kind_label }} — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
+{% block body %}
+
+{% set LOAI_TA = {'wet':'Ướt','dirty':'Có phân','both':'Ướt và có phân','dry':'Khô'} %}
+{% set MAU_PHAN = {
+  'meconium':'phân su','transitional':'chuyển tiếp','yellow':'vàng hạt',
+  'green':'xanh lá','brown':'nâu','black':'đen','red':'có máu',
+  'white':'bạc màu','other':'màu khác'} %}
+{% set MAU_CO_DO = ['black', 'red', 'white'] %}
+{% set bay_gio = now_local.strftime('%Y-%m-%dT%H:%M') %}
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}/nhat-ky">{{ icon('back', 18) }} Nhật ký</a>
+</header>
+<div class="pagehead">
+  <h1>{{ kind_label }}</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
+
+{# ═══ Ghi giờ ═══════════════════════════════════════════════════ #}
+<section>
+  <h2 class="label">Ghi giờ</h2>
+
+  <div class="segs" role="tablist">
+    <button type="button" class="seg" role="tab" aria-selected="true"
+            data-panel="p-cham">Một chạm</button>
+    <button type="button" class="seg" role="tab" aria-selected="false"
+            data-panel="p-tay">Nhập giờ</button>
+  </div>
+
+  {# ── Một chạm ── #}
+  <div id="p-cham">
+    {% if has_duration %}
+    <form method="post" action="/b/{{ baby.secret_token }}/{{ 'bu' if kind == 'bu' else 'ngu' if kind == 'ngu' else 'tummy' }}">
+      <input type="hidden" name="client_uid" value="{{ form_uid }}">
+      <input type="hidden" name="ve" value="nhat-ky/{{ kind }}">
+      <button class="btn {% if running %}btn-primary{% endif %}" style="min-height:72px">
+        {{ icon(('dang-chay' if running else kind), 22) }}
+        {% if running %}Kết thúc — đang tính từ {{ running.started_at|gio(tzname) }}
+        {% else %}Bắt đầu ngay bây giờ{% endif %}
+      </button>
+    </form>
+    <p class="hint" style="margin-top:10px">
+      Bấm một lần để bắt đầu, bấm lại khi xong. App tự lấy giờ của máy.
+    </p>
+
+    {% else %}
+    {# Tã là một thời điểm, không phải một quãng — chỉ cần một lần bấm Lưu. #}
+    <form method="post" action="/b/{{ baby.secret_token }}/ta">
+      <input type="hidden" name="client_uid" value="{{ form_uid }}">
+      <input type="hidden" name="ve" value="nhat-ky/ta">
+      {% include "_diaper_fields.html" %}
+      <button class="btn btn-primary">Lưu — ghi vào lúc này</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {# ── Nhập giờ ── #}
+  <div id="p-tay">
+    {% if has_duration %}
+    <form method="post" action="/b/{{ baby.secret_token }}/ghi/{{ kind }}">
+      <label class="field">
+        <span>Bắt đầu</span>
+        <input class="input" type="datetime-local" name="bat_dau" required value="{{ bay_gio }}">
+      </label>
+      <label class="field">
+        <span>Kết thúc</span>
+        <input class="input" type="datetime-local" name="ket_thuc">
+        <span class="hint">Để trống nếu {{ kind_label|lower }} vẫn đang diễn ra.</span>
+      </label>
+      <button class="btn btn-primary">Lưu</button>
+    </form>
+
+    {% else %}
+    <form method="post" action="/b/{{ baby.secret_token }}/ta">
+      <input type="hidden" name="client_uid" value="{{ form_uid }}-tay">
+      <input type="hidden" name="ve" value="nhat-ky/ta">
+      <label class="field">
+        <span>Lúc</span>
+        <input class="input" type="datetime-local" name="occurred_at" required value="{{ bay_gio }}">
+      </label>
+      {% include "_diaper_fields.html" %}
+      <button class="btn btn-primary">Lưu</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+{# ═══ Xem lại nhật ký ═══════════════════════════════════════════ #}
+<section class="block" style="margin-top:28px">
+  <h2 class="label">Xem lại nhật ký {{ kind_label|lower }}</h2>
+
+  {% if not records %}
+  <p class="meta">Chưa có bản ghi nào.</p>
+  {% endif %}
+
+  <ul class="list">
+    {% for r in records %}
+    {% set luc = r.started_at if has_duration else r.occurred_at %}
+    <li>
+      <div style="padding:13px 0">
+        <div style="display:flex;justify-content:space-between;gap:12px">
+          <span class="row-title">{{ luc|gio_ngay(tzname) }}</span>
+          <span class="meta">
+            {% if has_duration %}
+              {% set p = phut(r.started_at, r.ended_at) %}
+              {% if p is not none %}{{ p }} phút{% else %}đang diễn ra{% endif %}
+            {% else %}
+              {{ LOAI_TA.get(r.diaper_type.value, r.diaper_type.value) }}
+              {%- if r.color %}, {{ MAU_PHAN.get(r.color.value, r.color.value) }}{% endif %}
+            {% endif %}
+          </span>
+        </div>
+        {% if not has_duration and r.color and r.color.value in MAU_CO_DO %}
+        <p class="meta" style="margin:4px 0 0;color:var(--alert)">Màu cần cho bác sĩ xem</p>
+        {% endif %}
+        {% if r.deleted_at %}<p class="meta" style="margin:4px 0 0">Đã xóa</p>{% endif %}
+
+        <details>
+          <summary>Sửa giờ</summary>
+          <form method="post" action="/b/{{ baby.secret_token }}/sua/{{ kind }}/{{ r.id }}">
+            <label class="field" style="margin-bottom:10px">
+              <span>{% if has_duration %}Bắt đầu{% else %}Lúc{% endif %}</span>
+              <input class="input" type="datetime-local" name="bat_dau" required
+                     value="{{ luc|o_input(tzname) }}">
+            </label>
+            {% if has_duration %}
+            <label class="field" style="margin-bottom:10px">
+              <span>Kết thúc</span>
+              <input class="input" type="datetime-local" name="ket_thuc"
+                     value="{{ r.ended_at|o_input(tzname) }}">
+              <span class="hint">Để trống nếu vẫn đang diễn ra.</span>
+            </label>
+            {% endif %}
+            <button class="btn btn-primary" style="min-height:46px">Lưu giờ mới</button>
+          </form>
+          <form method="post" action="/b/{{ baby.secret_token }}/xoa/{{ kind }}/{{ r.id }}"
+                style="margin-top:8px"
+                onsubmit="return confirm('Xóa bản ghi lúc {{ luc|gio_ngay(tzname) }}?')">
+            <input type="hidden" name="ve" value="nhat-ky/{{ kind }}">
+            <button class="btn-quiet">Xóa bản ghi này</button>
+          </form>
+        </details>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>Giờ hiện và nhập theo múi giờ {{ tzname }}, lưu trong máy chủ theo UTC.</p>
+</footer>
+
+<script>
+(function () {
+  var segs = document.querySelectorAll('.seg[data-panel]');
+  // Ẩn ở đây chứ không đặt hidden trong HTML: máy không chạy được JS vẫn
+  // phải nhập giờ tay được, chỉ là thấy cả hai cách cùng lúc.
+  document.getElementById('p-tay').hidden = true;
+  segs.forEach(function (s) {
+    s.addEventListener('click', function () {
+      segs.forEach(function (o) {
+        var on = o === s;
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+        document.getElementById(o.dataset.panel).hidden = !on;
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

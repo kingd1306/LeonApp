@@ -46,7 +46,7 @@ def test_mau_phan_bac_mau_hien_canh_bao_do_ngay_tren_trang_chinh(client, token):
 def test_xoa_mem_an_ban_ghi_khoi_nhat_ky(client, token):
     client.post(f"/b/{token}/ta",
                 data={"diaper_type": "wet", "client_uid": "d1"})
-    journal = client.get(f"/b/{token}/nhat-ky").text
+    journal = client.get(f"/b/{token}/nhat-ky/ta").text
     assert "Tã" in journal
 
     import re
@@ -66,7 +66,7 @@ def test_khong_xoa_duoc_ban_ghi_cua_be_khac(client, token):
     client.post(f"/b/{other}/ta", data={"diaper_type": "wet", "client_uid": "o1"})
     import re
     rid = re.search(rf"/b/{other}/xoa/ta/(\d+)",
-                    client.get(f"/b/{other}/nhat-ky").text).group(1)
+                    client.get(f"/b/{other}/nhat-ky/ta").text).group(1)
 
     assert client.post(f"/b/{token}/xoa/ta/{rid}").status_code == 404
 

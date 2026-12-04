@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}{{ baby.name }} — {{ age.label_vi() }}{% endblock %}
-{% block bodyclass %}has-thumb{% endblock %}
+{% block bodyclass %}has-quick{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -100,6 +100,38 @@
 </section>
 {% endif %}
 
+{# ── Tăng trưởng: Tổng quan chỉ hiện kết luận, chi tiết ở trang riêng ── #}
+<section class="block">
+  <h2 class="label">Tăng trưởng</h2>
+  {% if growth_points and growth_points.assessment %}
+  {% set a = growth_points.assessment %}
+  <div class="note note-{{ 'alert' if a.level == 'red' else 'watch' if a.level == 'yellow' else 'ok' }}"
+       style="margin-bottom:12px" {% if a.level == 'red' %}role="alert"{% endif %}>
+    <h3>{{ muc(a.level) }}</h3>
+    <p>{{ a.headline }}</p>
+  </div>
+  {% endif %}
+  {% if growth_points and growth_points.points %}
+  <ul class="list">
+    {% for p in growth_points.points %}
+    <li><div class="row">
+      <div class="row-main row-title">{{ p.label }}</div>
+      <div class="row-side">
+        <div style="font-weight:500;color:var(--ink);font-size:17px">{{ p.value }}</div>
+        <div class="fine">{% if p.point %}phân vị {{ p.point.percentile|round|int }}
+          {%- else %}ngoài bảng chuẩn{% endif %}</div>
+      </div>
+    </div></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="meta">Chưa có lần đo nào.</p>
+  {% endif %}
+  <p style="margin-top:12px">
+    <a href="/b/{{ baby.secret_token }}/tang-truong">Xem và thêm lần đo</a>
+  </p>
+</section>
+
 {# ── Dòng thời gian theo ngày tuổi ── #}
 {% if timeline %}
 <section class="block">
@@ -118,6 +150,10 @@
   </article>
   {% endif %}
   {% endfor %}
+
+  <p style="margin-bottom:18px">
+    <a href="/b/{{ baby.secret_token }}/kien-thuc">Đọc thêm trong Kiến thức</a>
+  </p>
 
   <details>
     <summary>Nguồn của mục này</summary>
@@ -139,53 +175,34 @@
 </div>
 {% endif %}
 
-<nav class="block" aria-label="Các phần khác">
-  <ul class="list">
-    {% for href, name, ic in [
-      ('nhat-ky',     'Nhật ký',     'nhat-ky'),
-      ('tang-truong', 'Tăng trưởng', 'can'),
-      ('tiem-chung',  'Tiêm chủng',  'tiem'),
-      ('hoi',         'Hỏi đáp',     'hoi'),
-      ('kien-thuc',   'Kiến thức',   'sach')] %}
-    <li>
-      <a class="row" href="/b/{{ baby.secret_token }}/{{ href }}">
-        {{ icon(ic, 21) }}
-        <span class="row-main row-title">{{ name }}</span>
-        {{ icon('chevron', 18) }}
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-</nav>
-
 <footer class="foot">
-  <p><a href="/b/{{ baby.secret_token }}/lien-ket">Quản lý đường link</a></p>
   <p>Leon App không chẩn đoán bệnh và không thay thế bác sĩ.
      Chuẩn tăng trưởng theo {{ attribution }}.</p>
 </footer>
 {% endblock %}
 
-{# ── Ba việc hay làm nhất, luôn nằm trong tầm ngón cái ── #}
+{# ── Ghi nhanh ba việc hay làm nhất, ngay trên thanh tab ── #}
 {% block after %}
-<div class="thumb">
-  <div class="thumb-in">
+<div class="quick">
+  <div class="quick-in">
     <form method="post" action="/b/{{ baby.secret_token }}/bu">
       <input type="hidden" name="client_uid" value="{{ form_uid }}-bu">
-      <button class="thumb-btn {% if feeding_running %}on{% endif %}">
-        {{ icon(('dang-chay' if feeding_running else 'bu'), 22) }}
+      <button class="quick-btn {% if feeding_running %}on{% endif %}">
+        {{ icon(('dang-chay' if feeding_running else 'bu'), 19) }}
         <span>{% if feeding_running %}Bú xong{% else %}Bú{% endif %}</span>
       </button>
     </form>
     <form method="post" action="/b/{{ baby.secret_token }}/ngu">
       <input type="hidden" name="client_uid" value="{{ form_uid }}-ngu">
-      <button class="thumb-btn {% if sleep_running %}on{% endif %}">
-        {{ icon(('dang-chay' if sleep_running else 'ngu'), 22) }}
+      <button class="quick-btn {% if sleep_running %}on{% endif %}">
+        {{ icon(('dang-chay' if sleep_running else 'ngu'), 19) }}
         <span>{% if sleep_running %}Bé dậy{% else %}Ngủ{% endif %}</span>
       </button>
     </form>
-    <a class="thumb-btn" href="/b/{{ baby.secret_token }}/ta">
-      {{ icon('ta', 22) }}<span>Tã</span>
+    <a class="quick-btn" href="/b/{{ baby.secret_token }}/nhat-ky/ta">
+      {{ icon('ta', 19) }}<span>Tã</span>
     </a>
   </div>
 </div>
+{{ tabs(baby.secret_token, tab) }}
 {% endblock %}

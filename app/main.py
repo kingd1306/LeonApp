@@ -8,6 +8,7 @@ truy vấn nằm ở app/queries.py.
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time, timezone
@@ -22,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app import queries as q
 from app.config import get_settings
+from app.core import clock
 from app.core.baby import compute_age, is_premature_birth
 from app.core.growth import ATTRIBUTION, assess_weight, evaluate
 from app.core.rag import ask as rag_ask
@@ -31,6 +33,7 @@ from app.core.timeline import load as load_timeline
 from app.db import get_session, init_db
 from app.models import (
     VaccinationRecord,
+    ActivityRecord, ActivityType,
     Baby, BreastSide, Caregiver, DiaperColor, DiaperConsistency, DiaperRecord,
     DiaperType, FeedingRecord, FeedingType, GrowthRecord, QASession, Sex,
     SleepRecord,
@@ -50,6 +53,44 @@ app = FastAPI(
     title=settings.app_name, docs_url=None, redoc_url=None, lifespan=lifespan
 )
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+# Mọi mốc thời gian hiện ra màn hình đều phải đi qua đây. Database lưu UTC;
+# bố mẹ sống ở Asia/Ho_Chi_Minh. Trước đây template gọi thẳng .strftime() lên
+# giá trị UTC, nên "cữ bú lúc 2 giờ sáng" hiện thành 9 giờ sáng hôm sau.
+def _gio(dt, tzname):
+    return clock.to_local(dt, tzname).strftime("%H:%M") if dt else ""
+
+
+def _ngay(dt, tzname):
+    return clock.to_local(dt, tzname).strftime("%d/%m") if dt else ""
+
+
+def _gio_ngay(dt, tzname):
+    return clock.to_local(dt, tzname).strftime("%H:%M %d/%m") if dt else ""
+
+
+def _ngay_iso(dt, tzname):
+    """yyyy-mm-dd cho <input type="date">."""
+    return clock.to_local(dt, tzname).strftime("%Y-%m-%d") if dt else ""
+
+
+def _o_input(dt, tzname):
+    """Định dạng cho <input type="datetime-local">."""
+    return clock.to_local(dt, tzname).strftime("%Y-%m-%dT%H:%M") if dt else ""
+
+
+def _phut(t0, t1):
+    """Số phút giữa hai mốc, hoặc None khi chưa kết thúc."""
+    if not t0 or not t1:
+        return None
+    return round((clock.as_utc(t1) - clock.as_utc(t0)).total_seconds() / 60)
+
+
+templates.env.filters.update(
+    gio=_gio, ngay=_ngay, gio_ngay=_gio_ngay, o_input=_o_input, ngay_iso=_ngay_iso
+)
+templates.env.globals["phut"] = _phut
 
 
 def _baby_or_404(token: str, session: Session) -> Baby:
@@ -77,20 +118,93 @@ def _ctx(baby: Baby, **extra) -> dict:
         except (FileNotFoundError, ValueError):
             # Thiếu hoặc hỏng file nội dung thì trang vẫn phải mở được.
             entry = None
+    bay_gio = clock.now_local(baby.timezone_name)
     ctx = {
         "baby": baby,
         "age": age,
         "timeline": entry,
         "attribution": ATTRIBUTION,
         "form_uid": secrets.token_hex(8),
-        "today_iso": date.today().isoformat(),
+        # Ngày hôm nay THEO GIỜ CỦA BỐ MẸ, không theo UTC. Ở Việt Nam, từ
+        # 7 giờ sáng trở đi hai cái này đã là hai ngày khác nhau.
+        "today_iso": bay_gio.date().isoformat(),
+        "now_local": bay_gio,
+        "tzname": baby.timezone_name,
+        "tab": None,
     }
     ctx.update(extra)
     return ctx
 
 
-def _back(token: str) -> RedirectResponse:
+def _growth_points(baby: Baby, session: Session) -> dict | None:
+    """Lần đo gần nhất + đánh giá cân nặng, dùng cho cả tab Tổng quan và
+    trang Tăng trưởng. Một chỗ tính, hai chỗ hiện."""
+    age = _age_of(baby)
+    records = q.growth_records(session, baby.id)
+    latest = records[0] if records else None
+    if latest is None:
+        return None
+
+    assessment = None
+    if latest.weight_g and baby.birth_weight_g:
+        assessment = assess_weight(
+            current_g=latest.weight_g,
+            birth_g=baby.birth_weight_g,
+            age_days=age.days,
+            corrected_age_days=age.corrected_days,
+            sex=baby.sex.value,
+        )
+
+    points = []
+    for measure, value, unit in (
+        ("weight", (latest.weight_g / 1000) if latest.weight_g else None, "kg"),
+        ("length", float(latest.length_cm) if latest.length_cm else None, "cm"),
+        ("hc", float(latest.head_circumference_cm)
+         if latest.head_circumference_cm else None, "cm"),
+    ):
+        if value is None:
+            continue
+        points.append({
+            "measure": measure,
+            "label": {"weight": "Cân nặng", "length": "Chiều dài",
+                      "hc": "Vòng đầu"}[measure],
+            "value": f"{value:g} {unit}",
+            "point": evaluate(value, measure=measure, sex=baby.sex.value,
+                              age_days=age.corrected_days),
+        })
+
+    return {"records": records, "latest": latest,
+            "assessment": assessment, "points": points}
+
+
+def _back(token: str, ve: str = "") -> RedirectResponse:
+    """Quay lại đúng chỗ vừa bấm.
+
+    `ve` là đường dẫn tương đối trong hồ sơ này, ví dụ "nhat-ky/bu". Chỉ nhận
+    chữ cái, số và gạch — không nhận "//" hay "..", để không ai biến một nút
+    ghi cữ bú thành chỗ chuyển hướng sang trang bất kỳ.
+    """
+    if ve and _VE_OK.match(ve):
+        return RedirectResponse(f"/b/{token}/{ve}", status_code=303)
     return RedirectResponse(f"/b/{token}", status_code=303)
+
+
+_VE_OK = re.compile(r"^[a-z0-9]+(?:[/-][a-z0-9]+)*$")
+
+
+def _gio_dia_phuong(baby: Baby, chuoi: str) -> datetime | None:
+    """Đọc giờ bố mẹ gõ ("2026-12-04T02:30") thành UTC để lưu.
+
+    Trả None khi chuỗi rỗng hoặc sai định dạng — tầng trên quyết định đó là
+    lỗi hay là "để trống cũng được".
+    """
+    if not chuoi:
+        return None
+    try:
+        naive = datetime.fromisoformat(chuoi)
+    except ValueError:
+        return None
+    return clock.from_local(naive, baby.timezone_name)
 
 
 def _commit_ignoring_duplicate(session: Session) -> None:
@@ -190,18 +304,58 @@ def home(token: str, request: Request, session: Session = Depends(get_session)):
         request, "home.html",
         _ctx(
             baby,
+            tab="tong-quan",
             summary=q.day_summary(session, baby.id, age.days),
             feeding_running=q.running_feeding(session, baby.id),
             sleep_running=q.running_sleep(session, baby.id),
             vaccination=_vaccination_alert(baby, session),
+            growth_points=_growth_points(baby, session),
         ),
     )
 
 
-@app.get("/b/{token}/lien-ket", response_class=HTMLResponse)
-def link_settings(token: str, request: Request, session: Session = Depends(get_session)):
+@app.get("/b/{token}/tai-khoan", response_class=HTMLResponse)
+def account(token: str, request: Request, session: Session = Depends(get_session)):
     baby = _baby_or_404(token, session)
-    return templates.TemplateResponse(request, "link-settings.html", _ctx(baby))
+    caregivers = q.caregivers(session, baby.id)
+    return templates.TemplateResponse(
+        request, "account.html", _ctx(baby, tab="tai-khoan", caregivers=caregivers),
+    )
+
+
+@app.post("/b/{token}/ho-so")
+def update_profile(
+    token: str,
+    name: str = Form(...),
+    birth_date: str = Form(...),
+    birth_time: str = Form("08:00"),
+    birth_weight_g: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    """Sửa hồ sơ bé. Ngày sinh gõ sai lúc đăng ký thì MỌI thứ trong app sai
+    theo — nội dung theo ngày tuổi, chuẩn WHO, lịch tiêm — nên phải sửa được."""
+    baby = _baby_or_404(token, session)
+    try:
+        bd = date.fromisoformat(birth_date)
+        bt = time.fromisoformat(birth_time or "08:00")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Ngày hoặc giờ sinh không hợp lệ")
+
+    baby.name = name.strip()[:100] or baby.name
+    baby.birth_datetime = clock.from_local(
+        datetime.combine(bd, bt), baby.timezone_name
+    )
+    if birth_weight_g.strip().isdigit():
+        baby.birth_weight_g = int(birth_weight_g)
+    baby.is_premature = is_premature_birth(baby.birth_datetime, baby.planned_term_date)
+    session.commit()
+    return RedirectResponse(f"/b/{token}/tai-khoan", status_code=303)
+
+
+@app.get("/b/{token}/lien-ket", response_class=HTMLResponse)
+def link_settings(token: str, session: Session = Depends(get_session)):
+    """Đường dẫn cũ — giữ lại vì có thể đã nằm trong ghi chú của ai đó."""
+    return RedirectResponse(f"/b/{token}/tai-khoan", status_code=307)
 
 
 @app.post("/b/{token}/doi-ma")
@@ -214,8 +368,37 @@ def rotate_token(token: str, session: Session = Depends(get_session)):
 
 
 # ─────────────────────────────────────────────────────────
-# Nhật ký — bú, ngủ, tã
+# Nhật ký — bú, ngủ, tã, tummy time
+#
+# Hai cách ghi, cùng một bản ghi:
+#   · Một chạm — bấm là bắt đầu, bấm lại là kết thúc. Dùng khi đang bế bé.
+#   · Nhập tay — gõ giờ bắt đầu và giờ kết thúc. Dùng khi ghi bù, và đây
+#     là lý do app buộc phải biết múi giờ (xem app/core/clock.py).
 # ─────────────────────────────────────────────────────────
+
+
+def _bat_dau_hoac_ket_thuc(session, baby, kind: str, client_uid: str):
+    """Một chạm. Đang chạy thì đóng lại, chưa chạy thì mở ra."""
+    dang_chay = q.running_of(session, baby.id, kind)
+    if dang_chay is not None:
+        dang_chay.ended_at = q.utcnow()
+        session.commit()
+        return
+
+    chung = dict(
+        baby_id=baby.id,
+        created_by=q.default_caregiver_id(session, baby.id),
+        started_at=q.utcnow(),
+        client_uid=client_uid or None,
+    )
+    if kind == "bu":
+        session.add(FeedingRecord(feeding_type=FeedingType.breast,
+                                  side=BreastSide.both, **chung))
+    elif kind == "ngu":
+        session.add(SleepRecord(**chung))
+    else:
+        session.add(ActivityRecord(activity_type=ActivityType.tummy_time, **chung))
+    _commit_ignoring_duplicate(session)
 
 
 @app.post("/b/{token}/bu")
@@ -223,16 +406,15 @@ def toggle_feeding(
     token: str,
     client_uid: str = Form(""),
     side: str = Form("both"),
+    ve: str = Form(""),
     session: Session = Depends(get_session),
 ):
-    """Một nút duy nhất: đang không bú thì bắt đầu, đang bú thì kết thúc.
-    Không có bảng đồng hồ riêng — ended_at NULL chính là 'đang chạy'."""
     baby = _baby_or_404(token, session)
-    running = q.running_feeding(session, baby.id)
-    if running is not None:
-        running.ended_at = q.utcnow()
+    dang_chay = q.running_feeding(session, baby.id)
+    if dang_chay is not None:
+        dang_chay.ended_at = q.utcnow()
         session.commit()
-        return _back(token)
+        return _back(token, ve)
 
     session.add(
         FeedingRecord(
@@ -245,38 +427,37 @@ def toggle_feeding(
         )
     )
     _commit_ignoring_duplicate(session)
-    return _back(token)
+    return _back(token, ve)
 
 
 @app.post("/b/{token}/ngu")
 def toggle_sleep(
     token: str,
     client_uid: str = Form(""),
+    ve: str = Form(""),
     session: Session = Depends(get_session),
 ):
     baby = _baby_or_404(token, session)
-    running = q.running_sleep(session, baby.id)
-    if running is not None:
-        running.ended_at = q.utcnow()
-        session.commit()
-        return _back(token)
+    _bat_dau_hoac_ket_thuc(session, baby, "ngu", client_uid)
+    return _back(token, ve)
 
-    session.add(
-        SleepRecord(
-            baby_id=baby.id,
-            created_by=q.default_caregiver_id(session, baby.id),
-            started_at=q.utcnow(),
-            client_uid=client_uid or None,
-        )
-    )
-    _commit_ignoring_duplicate(session)
-    return _back(token)
+
+@app.post("/b/{token}/tummy")
+def toggle_tummy(
+    token: str,
+    client_uid: str = Form(""),
+    ve: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    baby = _baby_or_404(token, session)
+    _bat_dau_hoac_ket_thuc(session, baby, "tummy", client_uid)
+    return _back(token, ve)
 
 
 @app.get("/b/{token}/ta", response_class=HTMLResponse)
 def diaper_form(token: str, request: Request, session: Session = Depends(get_session)):
-    baby = _baby_or_404(token, session)
-    return templates.TemplateResponse(request, "diaper.html", _ctx(baby))
+    """Giữ đường dẫn cũ: link đã lưu trên màn hình chính vẫn phải mở được."""
+    return RedirectResponse(f"/b/{token}/nhat-ky/ta", status_code=307)
 
 
 @app.post("/b/{token}/ta")
@@ -286,17 +467,20 @@ def save_diaper(
     color: str = Form(""),
     consistency: str = Form(""),
     client_uid: str = Form(""),
+    occurred_at: str = Form(""),
+    ve: str = Form(""),
     session: Session = Depends(get_session),
 ):
     baby = _baby_or_404(token, session)
     if diaper_type not in DiaperType.__members__:
         raise HTTPException(status_code=400, detail="Loại tã không hợp lệ")
 
+    luc = _gio_dia_phuong(baby, occurred_at) or q.utcnow()
     session.add(
         DiaperRecord(
             baby_id=baby.id,
             created_by=q.default_caregiver_id(session, baby.id),
-            occurred_at=q.utcnow(),
+            occurred_at=luc,
             diaper_type=DiaperType(diaper_type),
             color=DiaperColor(color) if color in DiaperColor.__members__ else None,
             consistency=(
@@ -307,24 +491,140 @@ def save_diaper(
         )
     )
     _commit_ignoring_duplicate(session)
-    return _back(token)
+    return _back(token, ve)
+
+
+@app.post("/b/{token}/ghi/{kind}")
+def ghi_tay(
+    token: str,
+    kind: str,
+    bat_dau: str = Form(""),
+    ket_thuc: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    """Nhập tay giờ bắt đầu và giờ kết thúc. Dành cho bú, ngủ, tummy time."""
+    baby = _baby_or_404(token, session)
+    if kind not in ("bu", "ngu", "tummy"):
+        raise HTTPException(status_code=404, detail="Không có loại bản ghi này")
+
+    t0 = _gio_dia_phuong(baby, bat_dau)
+    if t0 is None:
+        raise HTTPException(status_code=400, detail="Thiếu giờ bắt đầu")
+    t1 = _gio_dia_phuong(baby, ket_thuc)
+    if t1 is not None and t1 < t0:
+        raise HTTPException(status_code=400, detail="Giờ kết thúc trước giờ bắt đầu")
+
+    chung = dict(
+        baby_id=baby.id,
+        created_by=q.default_caregiver_id(session, baby.id),
+        started_at=t0,
+        ended_at=t1,
+    )
+    if kind == "bu":
+        session.add(FeedingRecord(feeding_type=FeedingType.breast,
+                                  side=BreastSide.both, **chung))
+    elif kind == "ngu":
+        session.add(SleepRecord(**chung))
+    else:
+        session.add(ActivityRecord(activity_type=ActivityType.tummy_time, **chung))
+    session.commit()
+    return RedirectResponse(f"/b/{token}/nhat-ky/{kind}", status_code=303)
+
+
+@app.post("/b/{token}/sua/{kind}/{record_id}")
+def sua_gio(
+    token: str,
+    kind: str,
+    record_id: int,
+    bat_dau: str = Form(""),
+    ket_thuc: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    """Sửa lại giờ của một bản ghi đã có.
+
+    Ghi vội lúc 3 giờ sáng thì hay lệch, và một cữ bú ghi sai giờ sẽ kéo theo
+    cả phần đối chiếu 24 giờ sai theo. Không sửa được thì chỉ còn cách xóa đi
+    ghi lại, mà làm vậy là mất người ghi và mất giờ tạo bản ghi gốc.
+    """
+    baby = _baby_or_404(token, session)
+    if kind not in q.KINDS:
+        raise HTTPException(status_code=404, detail="Không có loại bản ghi này")
+
+    record = q.record_of(session, baby.id, kind, record_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi")
+
+    t0 = _gio_dia_phuong(baby, bat_dau)
+    if t0 is None:
+        raise HTTPException(status_code=400, detail="Giờ không hợp lệ")
+
+    if q.HAS_DURATION[kind]:
+        t1 = _gio_dia_phuong(baby, ket_thuc)
+        if t1 is not None and t1 < t0:
+            raise HTTPException(status_code=400, detail="Giờ kết thúc trước giờ bắt đầu")
+        record.started_at = t0
+        record.ended_at = t1
+    else:
+        record.occurred_at = t0
+
+    session.commit()
+    return RedirectResponse(f"/b/{token}/nhat-ky/{kind}", status_code=303)
 
 
 @app.get("/b/{token}/nhat-ky", response_class=HTMLResponse)
 def journal(token: str, request: Request, session: Session = Depends(get_session)):
+    """Trang gốc của tab: năm ô để chọn, rồi toàn bộ dòng thời gian bên dưới."""
     baby = _baby_or_404(token, session)
     return templates.TemplateResponse(
         request, "journal.html",
-        _ctx(baby, entries=q.timeline_entries(session, baby.id)),
+        _ctx(
+            baby,
+            tab="nhat-ky",
+            entries=q.timeline_entries(session, baby.id),
+            running={k: q.running_of(session, baby.id, k) for k in ("bu", "ngu", "tummy")},
+        ),
     )
 
 
-_DELETABLE = {"bu": FeedingRecord, "ngu": SleepRecord, "ta": DiaperRecord}
+@app.get("/b/{token}/nhat-ky/hoat-dong", response_class=HTMLResponse)
+def journal_activity(token: str, request: Request, session: Session = Depends(get_session)):
+    """Phần Hoạt động — chưa làm. Nói thẳng là chưa có, không vờ như đang tải."""
+    baby = _baby_or_404(token, session)
+    return templates.TemplateResponse(
+        request, "journal_activity.html", _ctx(baby, tab="nhat-ky"),
+    )
+
+
+@app.get("/b/{token}/nhat-ky/{kind}", response_class=HTMLResponse)
+def journal_kind(
+    token: str, kind: str, request: Request, session: Session = Depends(get_session)
+):
+    baby = _baby_or_404(token, session)
+    if kind not in q.KINDS:
+        raise HTTPException(status_code=404, detail="Không có loại bản ghi này")
+    return templates.TemplateResponse(
+        request, "journal_kind.html",
+        _ctx(
+            baby,
+            tab="nhat-ky",
+            kind=kind,
+            kind_label=q.LABEL_OF[kind],
+            has_duration=q.HAS_DURATION[kind],
+            running=q.running_of(session, baby.id, kind),
+            records=q.records_of_kind(session, baby.id, kind),
+        ),
+    )
+
+
+_DELETABLE = {"bu": FeedingRecord, "ngu": SleepRecord, "ta": DiaperRecord,
+              "tummy": ActivityRecord}
 
 
 @app.post("/b/{token}/xoa/{kind}/{record_id}")
 def soft_delete(
-    token: str, kind: str, record_id: int, session: Session = Depends(get_session)
+    token: str, kind: str, record_id: int,
+    ve: str = Form(""),
+    session: Session = Depends(get_session),
 ):
     """Xóa mềm. Ghi nhầm lúc 3 giờ sáng là chuyện thường, và dữ liệu đã xóa
     vẫn cần khôi phục được."""
@@ -341,7 +641,8 @@ def soft_delete(
 
     record.deleted_at = q.utcnow()
     session.commit()
-    return RedirectResponse(f"/b/{token}/nhat-ky", status_code=303)
+    return _back(token, ve or "nhat-ky")
+
 
 
 # ─────────────────────────────────────────────────────────
@@ -352,44 +653,12 @@ def soft_delete(
 @app.get("/b/{token}/tang-truong", response_class=HTMLResponse)
 def growth_page(token: str, request: Request, session: Session = Depends(get_session)):
     baby = _baby_or_404(token, session)
-    age = _age_of(baby)
-    records = q.growth_records(session, baby.id)
-
-    assessment = None
-    points = []
-    latest = records[0] if records else None
-    if latest is not None and latest.weight_g and baby.birth_weight_g:
-        assessment = assess_weight(
-            current_g=latest.weight_g,
-            birth_g=baby.birth_weight_g,
-            age_days=age.days,
-            corrected_age_days=age.corrected_days,
-            sex=baby.sex.value,
-        )
-    if latest is not None:
-        for measure, value, unit in (
-            ("weight", (latest.weight_g / 1000) if latest.weight_g else None, "kg"),
-            ("length", float(latest.length_cm) if latest.length_cm else None, "cm"),
-            ("hc", float(latest.head_circumference_cm)
-             if latest.head_circumference_cm else None, "cm"),
-        ):
-            if value is None:
-                continue
-            gp = evaluate(
-                value, measure=measure, sex=baby.sex.value,
-                age_days=age.corrected_days,
-            )
-            points.append({
-                "measure": measure,
-                "label": {"weight": "Cân nặng", "length": "Chiều dài",
-                          "hc": "Vòng đầu"}[measure],
-                "value": f"{value:g} {unit}",
-                "point": gp,
-            })
+    g = _growth_points(baby, session) or {}
 
     return templates.TemplateResponse(
         request, "growth.html",
-        _ctx(baby, records=records, assessment=assessment, points=points),
+        _ctx(baby, tab="tong-quan", records=g.get("records", []),
+             assessment=g.get("assessment"), points=g.get("points", [])),
     )
 
 
@@ -436,7 +705,7 @@ def save_growth(
 @app.get("/b/{token}/hoi", response_class=HTMLResponse)
 def ask_form(token: str, request: Request, session: Session = Depends(get_session)):
     baby = _baby_or_404(token, session)
-    return templates.TemplateResponse(request, "ask.html", _ctx(baby))
+    return templates.TemplateResponse(request, "ask.html", _ctx(baby, tab="hoi"))
 
 
 @app.post("/b/{token}/hoi", response_class=HTMLResponse)
@@ -479,7 +748,7 @@ def ask_question(
     session.commit()
 
     return templates.TemplateResponse(
-        request, "ask.html", _ctx(baby, question=question, answer=answer)
+        request, "ask.html", _ctx(baby, tab="hoi", question=question, answer=answer)
     )
 
 
@@ -508,7 +777,7 @@ def _vaccination_ctx(baby, session: Session, **extra) -> dict:
 def vaccination_index(token: str, request: Request, session: Session = Depends(get_session)):
     baby = _baby_or_404(token, session)
     return templates.TemplateResponse(
-        request, "vaccination.html", _vaccination_ctx(baby, session)
+        request, "vaccination.html", _vaccination_ctx(baby, session, tab="tiem-chung")
     )
 
 
@@ -527,7 +796,7 @@ def vaccination_detail(
     return templates.TemplateResponse(
         request, "vaccination_detail.html",
         _ctx(
-            baby, vaccine=vaccine, diseases=diseases, coverage=coverage,
+            baby, tab="tiem-chung", vaccine=vaccine, diseases=diseases, coverage=coverage,
             given_at=given.get(vaccine_id), sources=vx.impact_sources(),
             bcg_reaction=vx.rules("bcg_reaction") if vaccine_id == "bcg" else None,
             hbv_mother=vx.rules("hbv_positive_mother") if vaccine_id == "hepb-birth" else None,
@@ -603,7 +872,7 @@ def knowledge_index(token: str, request: Request, session: Session = Depends(get
     """
     baby = _baby_or_404(token, session)
     return templates.TemplateResponse(
-        request, "knowledge_index.html", _ctx(baby, groups=knowledge.by_group())
+        request, "knowledge_index.html", _ctx(baby, tab="hoi", groups=knowledge.by_group())
     )
 
 
@@ -617,7 +886,7 @@ def knowledge_article(
     except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail="Không có bài này")
     return templates.TemplateResponse(
-        request, "knowledge_article.html", _ctx(baby, article=article)
+        request, "knowledge_article.html", _ctx(baby, tab="hoi", article=article)
     )
 
 

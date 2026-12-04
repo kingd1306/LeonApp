@@ -1,14 +1,9 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon, tabs %}
 {% block title %}Nhật ký — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
-{#
-  Bản cũ in thẳng giá trị enum ra màn hình: bố mẹ đọc được "dirty", "yellow".
-  Đó là tên cột trong database, không phải tiếng Việt. Hai bảng dưới đây dịch
-  lại — và vì màu phân là dấu hiệu y tế, ba màu cờ đỏ được ghi kèm chữ chứ
-  không chỉ đổi màu chữ.
-#}
 {% set LOAI_TA = {'wet':'Ướt','dirty':'Có phân','both':'Ướt và có phân','dry':'Khô'} %}
 {% set MAU_PHAN = {
   'meconium':'phân su','transitional':'chuyển tiếp','yellow':'vàng hạt',
@@ -16,61 +11,79 @@
   'white':'bạc màu','other':'màu khác'} %}
 {% set MAU_CO_DO = ['black', 'red', 'white'] %}
 
-<header class="topbar">
-  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
-</header>
-<div class="pagehead">
+<div class="pagehead" style="padding-top:18px">
   <h1>Nhật ký</h1>
   <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
 </div>
 
-{% if not entries %}
-<div class="panel">
-  <p>Chưa có bản ghi nào. Dùng ba nút ở cuối trang chính để ghi cữ bú, giấc
-     ngủ và tã.</p>
-  <p class="meta" style="margin-top:12px">
-    Ghi được bao nhiêu hay bấy nhiêu. Nhật ký này để bạn trả lời bác sĩ khi
-    được hỏi "bé bú mấy cữ, đi ngoài mấy lần" — không phải để chấm điểm bạn.
-  </p>
-</div>
-{% endif %}
-
-<ul class="list">
-  {% for e in entries %}
-  <li>
-    <div class="row">
-      {{ icon(('bu' if e.kind == 'bu' else 'ngu' if e.kind == 'ngu' else 'ta'), 21) }}
-      <div class="row-main">
-        <div class="row-title">{{ e.label }}</div>
-        <p class="meta" style="margin:2px 0 0">
-          {% if e.kind in ('bu', 'ngu') %}
-            {% if e.record.ended_at %}
-              {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
-            {% else %}
-              Đang diễn ra
-            {% endif %}
-          {% else %}
-            {{ LOAI_TA.get(e.record.diaper_type.value, e.record.diaper_type.value) }}
-            {%- if e.record.color %}, {{ MAU_PHAN.get(e.record.color.value, e.record.color.value) }}
-              {%- if e.record.color.value in MAU_CO_DO %} — màu cần cho bác sĩ xem{% endif %}
-            {%- endif %}
-          {% endif %}
-        </p>
-      </div>
-      <div class="row-side">
-        <div>{{ e.at.strftime('%H:%M') }}</div>
-        <div class="fine">{{ e.at.strftime('%d/%m') }}</div>
-      </div>
-      <form method="post" action="/b/{{ baby.secret_token }}/xoa/{{ e.kind }}/{{ e.id }}"
-            onsubmit="return confirm('Xóa bản ghi {{ e.label }} lúc {{ e.at.strftime('%H:%M %d/%m') }}?')">
-        <button class="btn-quiet">Xóa</button>
-      </form>
-    </div>
-  </li>
+<div class="picks">
+  {% for key, name, sub in [
+    ('bu',    'Bú',         'Giờ bắt đầu và kết thúc'),
+    ('ngu',   'Ngủ',        'Giấc ngày và giấc đêm'),
+    ('ta',    'Tã',         'Loại, màu phân, độ đặc'),
+    ('tummy', 'Tummy time', 'Nằm sấp khi bé thức')] %}
+  <a class="pick {% if running.get(key) %}running{% endif %}"
+     href="/b/{{ baby.secret_token }}/nhat-ky/{{ key }}">
+    {{ icon(key, 22) }}
+    <span class="pick-name">{{ name }}</span>
+    <span class="pick-sub">{% if running.get(key) %}Đang diễn ra từ
+      {{ running[key].started_at|gio(tzname) }}{% else %}{{ sub }}{% endif %}</span>
+  </a>
   {% endfor %}
-</ul>
+  <a class="pick soon" href="/b/{{ baby.secret_token }}/nhat-ky/hoat-dong"
+     style="grid-column:1 / -1">
+    {{ icon('nhat-ky', 22) }}
+    <span class="pick-name">Hoạt động</span>
+    <span class="pick-sub">Chưa làm</span>
+  </a>
+</div>
+
+<section class="block" style="margin-top:28px">
+  <h2 class="label">Tất cả bản ghi</h2>
+
+  {% if not entries %}
+  <div class="panel">
+    <p>Chưa có bản ghi nào. Chọn một ô ở trên để ghi.</p>
+    <p class="meta" style="margin-top:12px">
+      Ghi được bao nhiêu hay bấy nhiêu. Nhật ký này để bạn trả lời bác sĩ khi
+      được hỏi "bé bú mấy cữ, đi ngoài mấy lần" — không phải để chấm điểm bạn.
+    </p>
+  </div>
+  {% endif %}
+
+  <ul class="list">
+    {% for e in entries %}
+    <li>
+      <a class="row" href="/b/{{ baby.secret_token }}/nhat-ky/{{ e.kind }}">
+        {{ icon(e.icon, 21) }}
+        <div class="row-main">
+          <div class="row-title">{{ e.label }}</div>
+          <p class="meta" style="margin:2px 0 0">
+            {% if e.kind in ('bu', 'ngu', 'tummy') %}
+              {% set p = phut(e.record.started_at, e.record.ended_at) %}
+              {% if p is not none %}{{ p }} phút{% else %}Đang diễn ra{% endif %}
+            {% else %}
+              {{ LOAI_TA.get(e.record.diaper_type.value, e.record.diaper_type.value) }}
+              {%- if e.record.color %}, {{ MAU_PHAN.get(e.record.color.value, e.record.color.value) }}
+                {%- if e.record.color.value in MAU_CO_DO %} — màu cần cho bác sĩ xem{% endif %}
+              {%- endif %}
+            {% endif %}
+          </p>
+        </div>
+        <div class="row-side">
+          <div>{{ e.at|gio(tzname) }}</div>
+          <div class="fine">{{ e.at|ngay(tzname) }}</div>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
 
 <footer class="foot">
+  <p>Giờ hiện theo múi giờ {{ tzname }}. Bấm vào một bản ghi để sửa giờ.</p>
   <p>Bản ghi đã xóa chỉ được ẩn đi, không mất khỏi cơ sở dữ liệu.</p>
 </footer>
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}{{ vaccine.name_vi }} — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -172,3 +173,5 @@
      trạm y tế hoặc cơ sở tiêm chủng nơi bạn đăng ký quyết định.</p>
 </footer>
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

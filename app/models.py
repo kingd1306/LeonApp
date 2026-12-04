@@ -89,6 +89,17 @@ class DiaperConsistency(str, enum.Enum):
     hard = "hard"
 
 
+class ActivityType(str, enum.Enum):
+    """Hoạt động có bấm giờ, ngoài bú và ngủ.
+
+    Một bảng chung thay vì mỗi hoạt động một bảng: tummy time hôm nay, và
+    phần "Hoạt động" còn để trống sẽ thêm vào đây mà không cần đổi cấu trúc
+    bảng lần nữa — đổi cấu trúc trên database đã có dữ liệu thật là việc
+    đắt, nên tránh được lần nào hay lần đó."""
+
+    tummy_time = "tummy_time"
+
+
 class MeasuredPlace(str, enum.Enum):
     home = "home"
     clinic = "clinic"
@@ -230,6 +241,23 @@ class VaccinationRecord(Base, _Entry):
     vaccine_id: Mapped[str] = mapped_column(String(50))
     given_at: Mapped[date] = mapped_column(Date)
     place: Mapped[str | None] = mapped_column(String(100))
+
+
+class ActivityRecord(Base, _Entry):
+    """Hoạt động có thời lượng. ended_at NULL = đang diễn ra, giống bú và ngủ."""
+
+    __tablename__ = "activity_record"
+    __table_args__ = (
+        UniqueConstraint("baby_id", "client_uid", name="uq_activity_client_uid"),
+        Index("ix_activity_baby_started", "baby_id", "started_at"),
+    )
+
+    baby_id: Mapped[int] = mapped_column(ForeignKey("baby.id"))
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("caregiver.id"))
+
+    activity_type: Mapped[ActivityType] = mapped_column(Enum(ActivityType))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class QASession(Base):

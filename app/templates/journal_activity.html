@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, tabs %}
+{% block title %}Hoạt động — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
+{% block body %}
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}/nhat-ky">{{ icon('back', 18) }} Nhật ký</a>
+</header>
+<div class="pagehead">
+  <h1>Hoạt động</h1>
+</div>
+
+<div class="panel">
+  <p>Phần này chưa làm.</p>
+  <p class="meta" style="margin-top:12px">
+    Để trống và nói thẳng là chưa có, thay vì bày một màn hình trống rỗng
+    trông như đang tải hỏng. Bốn phần còn lại trong Nhật ký đều dùng được.
+  </p>
+</div>
+
+<a class="btn" href="/b/{{ baby.secret_token }}/nhat-ky">Quay lại Nhật ký</a>
+{% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

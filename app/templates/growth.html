@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, muc %}
+{% from "_icons.html" import icon, muc, tabs %}
 {% block title %}Tăng trưởng — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
 <header class="topbar">
@@ -93,8 +94,8 @@
           {%- if r.head_circumference_cm %}, vòng đầu {{ r.head_circumference_cm }} cm{% endif %}
         </div>
         <div class="row-side">
-          <div>{{ r.measured_at.strftime('%d/%m') }}</div>
-          <div class="fine">{{ r.measured_at.strftime('%H:%M') }}</div>
+          <div>{{ r.measured_at|ngay(tzname) }}</div>
+          <div class="fine">{{ r.measured_at|gio(tzname) }}</div>
         </div>
       </div>
     </li>
@@ -110,3 +111,5 @@
   <p>Chuẩn tăng trưởng theo {{ attribution }}.</p>
 </footer>
 {% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}
