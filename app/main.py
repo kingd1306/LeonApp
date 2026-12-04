@@ -26,10 +26,11 @@ from app.core.baby import compute_age, is_premature_birth
 from app.core.growth import ATTRIBUTION, assess_weight, evaluate
 from app.core.rag import ask as rag_ask
 from app.core.safety import normalize as safety_normalize
-from app.core import knowledge
+from app.core import knowledge, vaccination as vx
 from app.core.timeline import load as load_timeline
 from app.db import get_session, init_db
 from app.models import (
+    VaccinationRecord,
     Baby, BreastSide, Caregiver, DiaperColor, DiaperConsistency, DiaperRecord,
     DiaperType, FeedingRecord, FeedingType, GrowthRecord, QASession, Sex,
     SleepRecord,
@@ -82,6 +83,7 @@ def _ctx(baby: Baby, **extra) -> dict:
         "timeline": entry,
         "attribution": ATTRIBUTION,
         "form_uid": secrets.token_hex(8),
+        "today_iso": date.today().isoformat(),
     }
     ctx.update(extra)
     return ctx
@@ -164,6 +166,22 @@ def save_link(token: str, request: Request, session: Session = Depends(get_sessi
     return templates.TemplateResponse(request, "save-link.html", _ctx(baby))
 
 
+def _vaccination_alert(baby, session: Session):
+    """Mũi cần hành động hôm nay, để nhắc ngay trên trang chính.
+
+    Riêng viêm gan B sơ sinh đáng được nhắc ở đây hơn mọi mũi khác: cửa sổ
+    của nó là 24 GIỜ, và nó là mũi hay bị bỏ sót nhất ở Việt Nam (86% so
+    với BCG 96%). App biết chính xác giờ sinh, nên nó nhắc được lúc còn kịp
+    — đó là thứ một cuốn sổ giấy không làm được.
+    """
+    try:
+        given, places = q.vaccinations_given(session, baby.id)
+        plan = vx.plan(_age_of(baby).days, given=given, places=places)
+    except Exception:
+        return None  # thiếu hoặc hỏng file dữ liệu thì trang vẫn phải mở được
+    return plan if plan.needs_attention else None
+
+
 @app.get("/b/{token}", response_class=HTMLResponse)
 def home(token: str, request: Request, session: Session = Depends(get_session)):
     baby = _baby_or_404(token, session)
@@ -175,6 +193,7 @@ def home(token: str, request: Request, session: Session = Depends(get_session)):
             summary=q.day_summary(session, baby.id, age.days),
             feeding_running=q.running_feeding(session, baby.id),
             sleep_running=q.running_sleep(session, baby.id),
+            vaccination=_vaccination_alert(baby, session),
         ),
     )
 
@@ -462,6 +481,116 @@ def ask_question(
     return templates.TemplateResponse(
         request, "ask.html", _ctx(baby, question=question, answer=answer)
     )
+
+
+# ─────────────────────────────────────────────────────────
+# Tiêm chủng
+# ─────────────────────────────────────────────────────────
+#
+# Đây là phần DUY NHẤT của app vượt ra ngoài mốc 0–1 tháng (tới 24 tháng).
+# Lý do ở đầu app/core/vaccination.py.
+
+
+def _vaccination_ctx(baby, session: Session, **extra) -> dict:
+    given, places = q.vaccinations_given(session, baby.id)
+    age = _age_of(baby)
+    # TUỔI THỰC, không phải tuổi hiệu chỉnh — QĐ 1575/QĐ-BYT.
+    return _ctx(
+        baby,
+        plan=vx.plan(age.days, given=given, places=places),
+        legal=vx.legal_note(),
+        fetched_at=vx.fetched_at(),
+        **extra,
+    )
+
+
+@app.get("/b/{token}/tiem-chung", response_class=HTMLResponse)
+def vaccination_index(token: str, request: Request, session: Session = Depends(get_session)):
+    baby = _baby_or_404(token, session)
+    return templates.TemplateResponse(
+        request, "vaccination.html", _vaccination_ctx(baby, session)
+    )
+
+
+@app.get("/b/{token}/tiem-chung/{vaccine_id}", response_class=HTMLResponse)
+def vaccination_detail(
+    token: str, vaccine_id: str, request: Request,
+    session: Session = Depends(get_session),
+):
+    baby = _baby_or_404(token, session)
+    vaccine = vx.get(vaccine_id)
+    if vaccine is None:
+        raise HTTPException(status_code=404, detail="Không có mũi này")
+
+    diseases, coverage = vx.impact(vaccine_id)
+    given, _ = q.vaccinations_given(session, baby.id)
+    return templates.TemplateResponse(
+        request, "vaccination_detail.html",
+        _ctx(
+            baby, vaccine=vaccine, diseases=diseases, coverage=coverage,
+            given_at=given.get(vaccine_id), sources=vx.impact_sources(),
+            bcg_reaction=vx.rules("bcg_reaction") if vaccine_id == "bcg" else None,
+            hbv_mother=vx.rules("hbv_positive_mother") if vaccine_id == "hepb-birth" else None,
+            preterm=vx.rules("preterm_low_birth_weight") if baby.is_premature else None,
+            post=vx.rules("post_vaccination"),
+            legal=vx.legal_note(),
+        ),
+    )
+
+
+@app.post("/b/{token}/tiem-chung/{vaccine_id}", response_class=HTMLResponse)
+def vaccination_record(
+    token: str, vaccine_id: str,
+    given_at: str = Form(...),
+    place: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    """Ghi lại một mũi đã tiêm.
+
+    App chỉ GHI LẠI, không chọn hộ. Việc chọn loại nào, hoãn hay không là
+    quyết định lâm sàng sau khám sàng lọc — cùng nguyên tắc với việc app
+    không đưa liều thuốc.
+    """
+    baby = _baby_or_404(token, session)
+    if vx.get(vaccine_id) is None:
+        raise HTTPException(status_code=404, detail="Không có mũi này")
+    try:
+        ngay = date.fromisoformat(given_at)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Ngày không hợp lệ")
+    if ngay > date.today():
+        raise HTTPException(status_code=400, detail="Ngày tiêm không thể ở tương lai")
+    if ngay < baby.birth_datetime.date():
+        raise HTTPException(status_code=400, detail="Ngày tiêm trước ngày sinh")
+
+    session.add(
+        VaccinationRecord(
+            baby_id=baby.id,
+            created_by=q.default_caregiver_id(session, baby.id),
+            vaccine_id=vaccine_id,
+            given_at=ngay,
+            place=place.strip()[:100] or None,
+        )
+    )
+    _commit_ignoring_duplicate(session)
+    return RedirectResponse(f"/b/{token}/tiem-chung", status_code=303)
+
+
+@app.post("/b/{token}/tiem-chung/{vaccine_id}/xoa", response_class=HTMLResponse)
+def vaccination_delete(
+    token: str, vaccine_id: str, session: Session = Depends(get_session)
+):
+    baby = _baby_or_404(token, session)
+    record = session.scalar(
+        select(VaccinationRecord).where(
+            VaccinationRecord.baby_id == baby.id,
+            VaccinationRecord.vaccine_id == vaccine_id,
+        )
+    )
+    if record is not None:
+        session.delete(record)
+        session.commit()
+    return RedirectResponse(f"/b/{token}/tiem-chung", status_code=303)
 
 
 @app.get("/b/{token}/kien-thuc", response_class=HTMLResponse)

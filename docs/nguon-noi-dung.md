@@ -214,6 +214,10 @@ Mục lục phần nội dung của bản Nhật (tải tự do, PDL1.0) dùng l
 5. **Tìm báo cáo ca bệnh ngộ độc CO do nằm than** tại BV Nhi Việt Nam
 6. **Lấy toàn văn QĐ 2323/QĐ-BYT (2025)** — Hướng dẫn quốc gia về chăm sóc và
    điều trị trẻ sơ sinh, 663 trang. Chưa tìm được PDF công khai
-7. **Xin phép WHO** nếu thương mại hóa (growth standards)
+7. **Xin phép WHO** nếu thương mại hóa — nay có HAI thứ chứ không phải một:
+   chuẩn tăng trưởng (growth standards) và **số ca mắc bệnh từ WHO GHO**
+   (`corpus/reference/vaccine-impact.json`). WHO công bố dữ liệu theo
+   CC BY-NC-SA 3.0 IGO ở nhiều nơi — **NC = không dùng thương mại**. Phần
+   tỉ lệ tiêm lấy từ UNICEF thì CC BY 3.0 IGO, thương mại được, không vướng.
 8. ⚠️ **Nghị định 100/2014/NĐ-CP** — app thương mại nói về sữa công thức là vùng
    nhạy cảm pháp lý ở Việt Nam, cần rà soát riêng với luật sư

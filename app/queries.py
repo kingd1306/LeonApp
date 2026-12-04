@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.journal import WINDOW_HOURS, DaySummary, summarize
 from app.models import (
     Caregiver, DiaperRecord, DiaperType, FeedingRecord, GrowthRecord, SleepRecord,
+    VaccinationRecord,
 )
 
 WET_TYPES = (DiaperType.wet, DiaperType.both)
@@ -178,4 +179,26 @@ def latest_weight_g(session: Session, baby_id: int) -> int | None:
         .where(GrowthRecord.baby_id == baby_id, _alive(GrowthRecord))
         .where(GrowthRecord.weight_g.is_not(None))
         .order_by(GrowthRecord.measured_at.desc())
+    )
+
+
+def vaccinations(session: Session, baby_id: int) -> list[VaccinationRecord]:
+    return list(
+        session.scalars(
+            select(VaccinationRecord)
+            .where(VaccinationRecord.baby_id == baby_id, _alive(VaccinationRecord))
+            .order_by(VaccinationRecord.given_at)
+        )
+    )
+
+
+def vaccinations_given(session: Session, baby_id: int) -> tuple[dict, dict]:
+    """Trả về ({vaccine_id: ngày tiêm}, {vaccine_id: nơi tiêm}) cho core.vaccination.
+
+    Tầng core không được biết gì về SQLAlchemy, nên chỗ nối hai bên nằm ở đây.
+    """
+    records = vaccinations(session, baby_id)
+    return (
+        {r.vaccine_id: r.given_at for r in records},
+        {r.vaccine_id: r.place for r in records if r.place},
     )

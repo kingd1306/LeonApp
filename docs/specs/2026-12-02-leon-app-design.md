@@ -758,6 +758,7 @@ khi mở rộng phạm vi app (ví dụ lên 0–12 tháng, hoặc thêm phần 
 | **3** | **Trụ 4** tăng trưởng + WHO | Biết con có lớn đúng chuẩn | ✅ xong |
 | **4** | **Trụ 2** hỏi đáp 3 tầng | Hỏi đáp có trích nguồn, biết từ chối | ✅ xong (tầng 1+0) |
 | **5** | Kho kiến thức 38 bài + trang mục lục | Hỏi gì cũng có bài, hoặc app nói thẳng là chưa có | ✅ xong |
+| **6** | Tiêm chủng 0–24 tháng, nhắc mũi quá hạn | Không bỏ sót mũi viêm gan B 24 giờ | ✅ xong |
 
 ### Những gì CHƯA xong sau pha 4
 
@@ -775,6 +776,18 @@ khi mở rộng phạm vi app (ví dụ lên 0–12 tháng, hoặc thêm phần 
   tiếng Anh còn câu hỏi là tiếng Việt: cần hàm dịch truy vấn mới bật được.
 - **Duyệt y khoa.** Chưa có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt bất kỳ
   nội dung nào. Đây là việc chặn trước khi dùng thật, không phải việc làm sau.
+
+### Phạm vi đã mở ở pha 6
+
+Tiêm chủng là phần **duy nhất** của app vượt ra ngoài mốc 0–1 tháng — nó phủ
+tới 24 tháng. Mũi 7 tuổi bị loại. Lý do: dữ liệu đã có sẵn nên chi phí nội
+dung gần bằng không, còn bố mẹ cần cuốn sổ này liên tục hai năm chứ không
+phải một tháng. Mọi phần nội dung khác vẫn giữ nguyên 0–1 tháng.
+
+Quyết định của chủ dự án ở pha này: **không lưu giá tiêm**, không nêu tên
+thương hiệu. Toàn bộ 20 mũi trong phạm vi đều miễn phí trong TCMR, và "mũi
+này có bản miễn phí" là thông tin có giá trị hơn một bảng giá — nó dựa trên
+văn bản pháp luật chứ không dựa trên bảng giá của một doanh nghiệp.
 
 ### Ngưỡng liên quan đã đổi ở pha 5
 

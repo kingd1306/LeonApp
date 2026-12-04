@@ -2,7 +2,6 @@
   "_about": "Lịch tiêm chủng Việt Nam. File này do CODE đọc trực tiếp, KHÔNG đưa qua AI.",
   "_scope": "Chương trình Tiêm chủng Mở rộng (TCMR) — miễn phí, bắt buộc theo luật. 0–24 tháng + mốc 7 tuổi.",
   "_fetched_at": "2026-12-03",
-
   "_legal_note": {
     "problem": "Khung pháp lý đổi toàn bộ từ 01/7/2026. Thông tư 13/2026/TT-BYT BÃI BỎ Thông tư 52/2025/TT-BYT nhưng KHÔNG có bảng lịch tiêm theo tháng tuổi thay thế — Điều 5 khoản 4 giao lịch cho 'hướng dẫn của nhà sản xuất và hướng dẫn chuyên môn của Cục Phòng bệnh'. Quyết định 95/QĐ-PB (30/6/2026) của Cục Phòng bệnh cũng không có bảng lịch.",
     "resolution": "Bảng lịch chi tiết MỚI NHẤT do Bộ Y tế ban hành vẫn là Điều 1 Thông tư 52/2025/TT-BYT. Mỗi mũi vì vậy có hai nguồn: nguồn lịch tiêm và nguồn căn cứ pháp lý hiện hành.",
@@ -11,7 +10,6 @@
     "verify_before_release": "Kiểm tra cổng Cục Phòng bệnh xem đã có bảng lịch mới sau 01/7/2026 chưa.",
     "interval_rule": "Ghi chú (*) của TT 52/2025: 'Khoảng cách giữa các lần tiêm chủng mỗi 1 tháng được tính ít nhất là 28 ngày.'"
   },
-
   "schedule": [
     {
       "id": "hepb-birth",
@@ -21,7 +19,9 @@
       "age_days_from": 0,
       "age_days_to": 1,
       "dose": "Liều sơ sinh",
-      "prevents": ["Viêm gan vi rút B"],
+      "prevents": [
+        "Viêm gan vi rút B"
+      ],
       "mandatory": true,
       "free_tcmr": true,
       "in_first_month": true,
@@ -45,7 +45,9 @@
       "age_days_from": 0,
       "age_days_to": 30,
       "dose": "1 mũi duy nhất, không nhắc lại",
-      "prevents": ["Lao"],
+      "prevents": [
+        "Lao"
+      ],
       "mandatory": true,
       "free_tcmr": true,
       "in_first_month": true,
@@ -64,8 +66,19 @@
       "age_label": "2 tháng tuổi",
       "age_days_from": 60,
       "dose": "Mũi 1",
-      "prevents": ["Bạch hầu", "Ho gà", "Uốn ván", "Viêm gan B", "Hib"],
-      "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "prevents": [
+        "Bạch hầu",
+        "Ho gà",
+        "Uốn ván",
+        "Viêm gan B",
+        "Hib"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Mũi 1 của đợt 3 mũi, tiêm bắp. Một mũi phòng cùng lúc năm bệnh, nên bé bị chích ít lần hơn.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Đây là mũi đầu tiên bé tiêm sau giai đoạn sơ sinh. Quấy, sốt nhẹ và sưng đau chỗ tiêm trong 1–2 ngày là bình thường."
     },
     {
       "id": "opv-1",
@@ -74,8 +87,14 @@
       "age_label": "2 tháng tuổi",
       "age_days_from": 60,
       "dose": "Lần 1 (uống)",
-      "prevents": ["Bại liệt"],
-      "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "prevents": [
+        "Bại liệt"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Bại liệt uống, lần 1. Nhỏ vào miệng, không phải tiêm.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
       "id": "rota-1",
@@ -84,11 +103,17 @@
       "age_label": "2 tháng tuổi",
       "age_days_from": 60,
       "dose": "Lần 1 (uống)",
-      "prevents": ["Tiêu chảy do vi rút Rota"],
-      "mandatory": true, "free_tcmr": true, "in_first_month": false,
+      "prevents": [
+        "Tiêu chảy do vi rút Rota"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
       "critical": true,
       "parent_note": "Triển khai TCMR toàn quốc từ 2026. CỬA SỔ HẸP: phải xong 2 liều TRƯỚC khi trẻ đủ 6 tháng tuổi. Bỏ lỡ là không tiêm bù được.",
-      "contraindication": "Chống chỉ định tuyệt đối với trẻ có tiền sử lồng ruột (QĐ 1575/QĐ-BYT)."
+      "contraindication": "Chống chỉ định tuyệt đối với trẻ có tiền sử lồng ruột (QĐ 1575/QĐ-BYT).",
+      "spec_text": "Vắc-xin rota uống, lần 1. Phòng tiêu chảy cấp do vi rút rota.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù. Vắc-xin rota có giới hạn tuổi chặt — hỏi cơ sở tiêm ngay nếu đã trễ."
     },
     {
       "id": "pcv-1",
@@ -97,97 +122,279 @@
       "age_label": "2 tháng tuổi",
       "age_days_from": 60,
       "dose": "Mũi 1",
-      "prevents": ["Bệnh do phế cầu"],
-      "mandatory": true, "free_tcmr": "partial", "in_first_month": false,
-      "availability_warning": "CHƯA TRIỂN KHAI TOÀN QUỐC. Điều 3 khoản 2 TT 52/2025: phạm vi sử dụng theo Nghị quyết 104/NQ-CP và nguồn lực trung ương, địa phương. Dự kiến triển khai quy mô nhỏ tại 10 tỉnh từ cuối 2026. App phải gắn nhãn 'tùy địa phương', không hiện như mũi mặc định miễn phí."
+      "prevents": [
+        "Bệnh do phế cầu"
+      ],
+      "mandatory": true,
+      "free_tcmr": "partial",
+      "in_first_month": false,
+      "availability_warning": "CHƯA TRIỂN KHAI TOÀN QUỐC. Điều 3 khoản 2 TT 52/2025: phạm vi sử dụng theo Nghị quyết 104/NQ-CP và nguồn lực trung ương, địa phương. Dự kiến triển khai quy mô nhỏ tại 10 tỉnh từ cuối 2026. App phải gắn nhãn 'tùy địa phương', không hiện như mũi mặc định miễn phí.",
+      "spec_text": "Phế cầu mũi 1. Phòng viêm phổi, viêm màng não và nhiễm khuẩn huyết do phế cầu.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Phế cầu mới được đưa vào Tiêm chủng Mở rộng, chưa triển khai ở mọi tỉnh. Hỏi trạm y tế xem địa phương đã có chưa."
     },
     {
-      "id": "dpt-vgb-hib-2", "name_vi": "Bạch hầu – Ho gà – Uốn ván – Viêm gan B – Hib",
-      "name_tech": "DPT-VGB-Hib (5 trong 1)", "age_label": "3 tháng tuổi (≥28 ngày sau mũi 1)",
-      "age_days_from": 90, "dose": "Mũi 2",
-      "prevents": ["Bạch hầu", "Ho gà", "Uốn ván", "Viêm gan B", "Hib"],
-      "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "dpt-vgb-hib-2",
+      "name_vi": "Bạch hầu – Ho gà – Uốn ván – Viêm gan B – Hib",
+      "name_tech": "DPT-VGB-Hib (5 trong 1)",
+      "age_label": "3 tháng tuổi (≥28 ngày sau mũi 1)",
+      "age_days_from": 90,
+      "dose": "Mũi 2",
+      "prevents": [
+        "Bạch hầu",
+        "Ho gà",
+        "Uốn ván",
+        "Viêm gan B",
+        "Hib"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Mũi 2 của đợt 3 mũi. Cách mũi 1 ít nhất 28 ngày.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù. Không cần tiêm lại từ đầu dù đã trễ bao lâu."
     },
     {
-      "id": "opv-2", "name_vi": "Bại liệt uống", "name_tech": "bOPV",
-      "age_label": "3 tháng tuổi", "age_days_from": 90, "dose": "Lần 2",
-      "prevents": ["Bại liệt"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "opv-2",
+      "name_vi": "Bại liệt uống",
+      "name_tech": "bOPV",
+      "age_label": "3 tháng tuổi",
+      "age_days_from": 90,
+      "dose": "Lần 2",
+      "prevents": [
+        "Bại liệt"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Bại liệt uống, lần 2.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
-      "id": "rota-2", "name_vi": "Rota", "name_tech": "Rota (uống)",
-      "age_label": "3 tháng tuổi (≥28 ngày sau lần 1)", "age_days_from": 90, "dose": "Lần 2 (uống)",
-      "prevents": ["Tiêu chảy do vi rút Rota"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "deadline": "Phải xong 2 liều trước khi trẻ đủ 6 tháng tuổi."
+      "id": "rota-2",
+      "name_vi": "Rota",
+      "name_tech": "Rota (uống)",
+      "age_label": "3 tháng tuổi (≥28 ngày sau lần 1)",
+      "age_days_from": 90,
+      "dose": "Lần 2 (uống)",
+      "prevents": [
+        "Tiêu chảy do vi rút Rota"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "deadline": "Phải xong 2 liều trước khi trẻ đủ 6 tháng tuổi.",
+      "spec_text": "Vắc-xin rota uống, lần 2. Cách lần 1 ít nhất 28 ngày.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù. Vắc-xin rota có giới hạn tuổi chặt — hỏi cơ sở tiêm ngay nếu đã trễ."
     },
     {
-      "id": "dpt-vgb-hib-3", "name_vi": "Bạch hầu – Ho gà – Uốn ván – Viêm gan B – Hib",
-      "name_tech": "DPT-VGB-Hib (5 trong 1)", "age_label": "4 tháng tuổi (≥28 ngày sau mũi 2)",
-      "age_days_from": 120, "dose": "Mũi 3",
-      "prevents": ["Bạch hầu", "Ho gà", "Uốn ván", "Viêm gan B", "Hib"],
-      "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "dpt-vgb-hib-3",
+      "name_vi": "Bạch hầu – Ho gà – Uốn ván – Viêm gan B – Hib",
+      "name_tech": "DPT-VGB-Hib (5 trong 1)",
+      "age_label": "4 tháng tuổi (≥28 ngày sau mũi 2)",
+      "age_days_from": 120,
+      "dose": "Mũi 3",
+      "prevents": [
+        "Bạch hầu",
+        "Ho gà",
+        "Uốn ván",
+        "Viêm gan B",
+        "Hib"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Mũi 3 của đợt 3 mũi. Cách mũi 2 ít nhất 28 ngày. Sau mũi này bé mới được coi là đã tiêm đủ.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù. Không cần tiêm lại từ đầu dù đã trễ bao lâu.",
+      "parent_note": "Tiêm đủ 3 mũi mới đạt mức bảo vệ. Dừng ở mũi 1 hoặc 2 là bảo vệ chưa đầy đủ."
     },
     {
-      "id": "opv-3", "name_vi": "Bại liệt uống", "name_tech": "bOPV",
-      "age_label": "4 tháng tuổi", "age_days_from": 120, "dose": "Lần 3",
-      "prevents": ["Bại liệt"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "opv-3",
+      "name_vi": "Bại liệt uống",
+      "name_tech": "bOPV",
+      "age_label": "4 tháng tuổi",
+      "age_days_from": 120,
+      "dose": "Lần 3",
+      "prevents": [
+        "Bại liệt"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Bại liệt uống, lần 3.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
-      "id": "pcv-2", "name_vi": "Phế cầu", "name_tech": "PCV",
-      "age_label": "4 tháng tuổi (ít nhất 2 tháng sau mũi 1)", "age_days_from": 120, "dose": "Mũi 2",
-      "prevents": ["Bệnh do phế cầu"], "mandatory": true, "free_tcmr": "partial", "in_first_month": false
+      "id": "pcv-2",
+      "name_vi": "Phế cầu",
+      "name_tech": "PCV",
+      "age_label": "4 tháng tuổi (ít nhất 2 tháng sau mũi 1)",
+      "age_days_from": 120,
+      "dose": "Mũi 2",
+      "prevents": [
+        "Bệnh do phế cầu"
+      ],
+      "mandatory": true,
+      "free_tcmr": "partial",
+      "in_first_month": false,
+      "spec_text": "Phế cầu mũi 2. Cách mũi 1 ít nhất 2 tháng.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
-      "id": "ipv-1", "name_vi": "Bại liệt tiêm", "name_tech": "IPV",
-      "age_label": "5 tháng tuổi (đủ)", "age_days_from": 150, "dose": "Mũi 1",
-      "prevents": ["Bại liệt"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "spec_text": "Tiêm lần 1: khi trẻ đủ 5 tháng tuổi."
+      "id": "ipv-1",
+      "name_vi": "Bại liệt tiêm",
+      "name_tech": "IPV",
+      "age_label": "5 tháng tuổi (đủ)",
+      "age_days_from": 150,
+      "dose": "Mũi 1",
+      "prevents": [
+        "Bại liệt"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Tiêm lần 1: khi trẻ đủ 5 tháng tuổi.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Việt Nam đã không còn ca bại liệt nào từ năm 1998 — và giữ được điều đó là nhờ tiếp tục tiêm."
     },
     {
-      "id": "measles-1", "name_vi": "Sởi đơn giá", "name_tech": "Sởi / MVVAC",
-      "age_label": "9 tháng tuổi (đủ)", "age_days_from": 270, "dose": "Mũi 1",
-      "prevents": ["Sởi"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "measles-1",
+      "name_vi": "Sởi đơn giá",
+      "name_tech": "Sởi / MVVAC",
+      "age_label": "9 tháng tuổi (đủ)",
+      "age_days_from": 270,
+      "dose": "Mũi 1",
+      "prevents": [
+        "Sởi"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Sởi mũi 1, tiêm khi bé đủ 9 tháng. Không tiêm sớm hơn vì kháng thể từ mẹ còn làm giảm hiệu quả.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù. Trong vùng đang có dịch sởi, hãy đi tiêm ngay chứ không chờ lịch hẹn.",
+      "parent_note": "Sởi đã quay lại Việt Nam trong hai năm gần đây sau nhiều năm gần như không còn ca nào. Mũi này là mũi đáng đi đúng hẹn nhất."
     },
     {
-      "id": "ipv-2", "name_vi": "Bại liệt tiêm", "name_tech": "IPV",
-      "age_label": "9 tháng tuổi (đủ)", "age_days_from": 270, "dose": "Mũi 2",
-      "prevents": ["Bại liệt"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "spec_text": "Tiêm lần 2: khi trẻ đủ 9 tháng tuổi."
+      "id": "ipv-2",
+      "name_vi": "Bại liệt tiêm",
+      "name_tech": "IPV",
+      "age_label": "9 tháng tuổi (đủ)",
+      "age_days_from": 270,
+      "dose": "Mũi 2",
+      "prevents": [
+        "Bại liệt"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Tiêm lần 2: khi trẻ đủ 9 tháng tuổi.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
-      "id": "je-1", "name_vi": "Viêm não Nhật Bản", "name_tech": "VNNB (Jevax)",
-      "age_label": "12 tháng tuổi (đủ 1 tuổi)", "age_days_from": 365, "dose": "Mũi 1",
-      "prevents": ["Viêm não Nhật Bản"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "je-1",
+      "name_vi": "Viêm não Nhật Bản",
+      "name_tech": "VNNB (Jevax)",
+      "age_label": "12 tháng tuổi (đủ 1 tuổi)",
+      "age_days_from": 365,
+      "dose": "Mũi 1",
+      "prevents": [
+        "Viêm não Nhật Bản"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Viêm não Nhật Bản mũi 1, khi bé đủ 1 tuổi.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Viêm não Nhật Bản ít gặp nhưng khi mắc thì nặng, và tỉ lệ để lại di chứng thần kinh cao."
     },
     {
-      "id": "je-2", "name_vi": "Viêm não Nhật Bản", "name_tech": "VNNB",
-      "age_label": "1–2 tuần sau mũi 1", "age_days_from": 372, "dose": "Mũi 2",
-      "prevents": ["Viêm não Nhật Bản"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "je-2",
+      "name_vi": "Viêm não Nhật Bản",
+      "name_tech": "VNNB",
+      "age_label": "1–2 tuần sau mũi 1",
+      "age_days_from": 372,
+      "dose": "Mũi 2",
+      "prevents": [
+        "Viêm não Nhật Bản"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Viêm não Nhật Bản mũi 2, cách mũi 1 từ 1 đến 2 tuần.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     },
     {
-      "id": "mr", "name_vi": "Sởi – Rubella", "name_tech": "MR",
-      "age_label": "18 tháng tuổi (đủ)", "age_days_from": 540, "dose": "Mũi nhắc (sởi mũi 2)",
-      "prevents": ["Sởi", "Rubella"], "mandatory": true, "free_tcmr": true, "in_first_month": false
+      "id": "mr",
+      "name_vi": "Sởi – Rubella",
+      "name_tech": "MR",
+      "age_label": "18 tháng tuổi (đủ)",
+      "age_days_from": 540,
+      "dose": "Mũi nhắc (sởi mũi 2)",
+      "prevents": [
+        "Sởi",
+        "Rubella"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Sởi – Rubella, tiêm khi bé đủ 18 tháng. Vừa là mũi sởi thứ hai, vừa phòng rubella.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Rubella ở trẻ thường nhẹ, nhưng phụ nữ mang thai nhiễm rubella có thể sinh con bị dị tật bẩm sinh. Tiêm cho trẻ là cách bảo vệ cả cộng đồng."
     },
     {
-      "id": "dpt-booster", "name_vi": "Bạch hầu – Ho gà – Uốn ván", "name_tech": "DPT",
-      "age_label": "18 tháng tuổi (đủ)", "age_days_from": 540, "dose": "Nhắc lại lần 1",
-      "prevents": ["Bạch hầu", "Ho gà", "Uốn ván"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "if_missed": "Tiêm khi ≥18 tháng, cách mũi 3 ≥6 tháng và TRƯỚC khi trẻ đủ 4 tuổi."
+      "id": "dpt-booster",
+      "name_vi": "Bạch hầu – Ho gà – Uốn ván",
+      "name_tech": "DPT",
+      "age_label": "18 tháng tuổi (đủ)",
+      "age_days_from": 540,
+      "dose": "Nhắc lại lần 1",
+      "prevents": [
+        "Bạch hầu",
+        "Ho gà",
+        "Uốn ván"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "if_missed": "Tiêm khi ≥18 tháng, cách mũi 3 ≥6 tháng và TRƯỚC khi trẻ đủ 4 tuổi.",
+      "spec_text": "Mũi nhắc bạch hầu – ho gà – uốn ván khi bé đủ 18 tháng.",
+      "parent_note": "Miễn dịch từ ba mũi đầu giảm dần theo thời gian. Mũi nhắc này khôi phục lại mức bảo vệ."
     },
     {
-      "id": "je-3", "name_vi": "Viêm não Nhật Bản", "name_tech": "VNNB",
-      "age_label": "24 tháng (1 năm sau mũi 1)", "age_days_from": 730, "dose": "Mũi 3",
-      "prevents": ["Viêm não Nhật Bản"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "spec_text": "Tiêm lần 3: 1 năm sau tiêm lần 1."
+      "id": "je-3",
+      "name_vi": "Viêm não Nhật Bản",
+      "name_tech": "VNNB",
+      "age_label": "24 tháng (1 năm sau mũi 1)",
+      "age_days_from": 730,
+      "dose": "Mũi 3",
+      "prevents": [
+        "Viêm não Nhật Bản"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "spec_text": "Tiêm lần 3: 1 năm sau tiêm lần 1.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù.",
+      "parent_note": "Đây là mũi cuối trong phạm vi app. Từ đây trở đi hãy theo lịch của trạm y tế."
     },
     {
-      "id": "td", "name_vi": "Bạch hầu – Uốn ván giảm liều", "name_tech": "Td",
-      "age_label": "7 tuổi (đủ)", "age_days_from": 2555, "dose": "Nhắc lại lần 2",
-      "prevents": ["Bạch hầu", "Uốn ván"], "mandatory": true, "free_tcmr": true, "in_first_month": false,
-      "display_hint": "Ngoài phạm vi 0–24 tháng; chỉ hiện ở chế độ 'xem toàn bộ lịch'."
+      "id": "td",
+      "name_vi": "Bạch hầu – Uốn ván giảm liều",
+      "name_tech": "Td",
+      "age_label": "7 tuổi (đủ)",
+      "age_days_from": 2555,
+      "dose": "Nhắc lại lần 2",
+      "prevents": [
+        "Bạch hầu",
+        "Uốn ván"
+      ],
+      "mandatory": true,
+      "free_tcmr": true,
+      "in_first_month": false,
+      "display_hint": "Ngoài phạm vi 0–24 tháng; chỉ hiện ở chế độ 'xem toàn bộ lịch'.",
+      "spec_text": "Uốn ván – bạch hầu, mũi nhắc khi trẻ đủ 7 tuổi.",
+      "if_missed": "Lỡ lịch thì tiêm bù sớm nhất có thể, KHÔNG bỏ mũi. Mang sổ tiêm chủng tới trạm y tế để được xếp lịch tiêm bù."
     }
   ],
-
   "hbv_positive_mother": {
     "_about": "Mẹ nhiễm viêm gan B (HBsAg dương tính). Nguồn: Quyết định 678/QĐ-BYT ngày 26/02/2025.",
     "vaccine": "Mọi trẻ tiêm liều viêm gan B đầu trong 24 giờ, bất kể tình trạng HBsAg của mẹ.",
@@ -212,36 +419,86 @@
     },
     "parent_action": "Chuẩn bị sẵn kết quả xét nghiệm HBsAg của mẹ TRƯỚC khi sinh, và hỏi trực tiếp cơ sở sinh xem có sẵn HBIG không."
   },
-
   "preterm_low_birth_weight": {
     "_about": "Nguồn: Quyết định 1575/QĐ-BYT ngày 27/3/2023 (khám sàng lọc trước tiêm chủng).",
     "key_message": "Dưới 2000g KHÔNG phải chống chỉ định tiêm chủng. Bé vẫn được tiêm đầy đủ, chỉ là TIÊM TẠI BỆNH VIỆN thay vì trạm y tế. Khi đạt 2000g trở lên thì tiêm ở cơ sở ngoài bệnh viện bình thường.",
     "age_basis": "Dùng TUỔI THỰC (tuổi sau sinh) cho lịch tiêm thường quy. 'Tuổi thai hiệu chỉnh' CHỈ dùng làm điều kiện gỡ tạm hoãn cho 2 vắc-xin sơ sinh.",
     "rules": [
-      { "condition": "Cân nặng <2000g", "outside_hospital": "Chuyển khám sàng lọc và tiêm tại bệnh viện", "in_hospital": "Không phải tiêu chí hoãn — tiêm theo lịch" },
-      { "condition": "BCG, tuổi thai <34 tuần", "outside_hospital": "Hoãn đến khi đủ 34 tuần tuổi thai hiệu chỉnh", "in_hospital": "Hoãn đến khi đủ 34 tuần hiệu chỉnh" },
-      { "condition": "Viêm gan B, tuổi thai <34 tuần", "outside_hospital": "Mẹ HBsAg(−): hoãn đến 34 tuần hiệu chỉnh. Mẹ HBsAg(+) hoặc mẹ CHƯA xét nghiệm: chuyển bệnh viện", "in_hospital": "—" },
-      { "condition": "Viêm gan B, tuổi thai <28 tuần", "outside_hospital": "—", "in_hospital": "Hoãn đến khi đủ 28 tuần hiệu chỉnh" },
-      { "condition": "Trẻ nhẹ cân so với tuổi", "outside_hospital": "—", "in_hospital": "Thực hiện tiêm chủng các vắc xin theo lịch" },
-      { "condition": "Vàng da", "outside_hospital": "—", "in_hospital": "Chỉ hoãn khi vàng da mức độ NẶNG có chỉ định điều trị. Vàng da sinh lý KHÔNG hoãn" },
-      { "condition": "Đang dùng kháng sinh", "outside_hospital": "—", "in_hospital": "Tiêm theo lịch nếu không có chống chỉ định khác" }
+      {
+        "condition": "Cân nặng <2000g",
+        "outside_hospital": "Chuyển khám sàng lọc và tiêm tại bệnh viện",
+        "in_hospital": "Không phải tiêu chí hoãn — tiêm theo lịch"
+      },
+      {
+        "condition": "BCG, tuổi thai <34 tuần",
+        "outside_hospital": "Hoãn đến khi đủ 34 tuần tuổi thai hiệu chỉnh",
+        "in_hospital": "Hoãn đến khi đủ 34 tuần hiệu chỉnh"
+      },
+      {
+        "condition": "Viêm gan B, tuổi thai <34 tuần",
+        "outside_hospital": "Mẹ HBsAg(−): hoãn đến 34 tuần hiệu chỉnh. Mẹ HBsAg(+) hoặc mẹ CHƯA xét nghiệm: chuyển bệnh viện",
+        "in_hospital": "—"
+      },
+      {
+        "condition": "Viêm gan B, tuổi thai <28 tuần",
+        "outside_hospital": "—",
+        "in_hospital": "Hoãn đến khi đủ 28 tuần hiệu chỉnh"
+      },
+      {
+        "condition": "Trẻ nhẹ cân so với tuổi",
+        "outside_hospital": "—",
+        "in_hospital": "Thực hiện tiêm chủng các vắc xin theo lịch"
+      },
+      {
+        "condition": "Vàng da",
+        "outside_hospital": "—",
+        "in_hospital": "Chỉ hoãn khi vàng da mức độ NẶNG có chỉ định điều trị. Vàng da sinh lý KHÔNG hoãn"
+      },
+      {
+        "condition": "Đang dùng kháng sinh",
+        "outside_hospital": "—",
+        "in_hospital": "Tiêm theo lịch nếu không có chống chỉ định khác"
+      }
     ],
     "vn_who_divergence": [
       "Liều viêm gan B thứ 4 cho trẻ <2000g: WHO quy định liều sơ sinh KHÔNG tính vào loạt cơ bản 3 liều (tổng 4 liều). Việt Nam KHÔNG có quy định này trong bất kỳ văn bản nào.",
       "Ngưỡng tuổi thai cho BCG: Việt Nam 34 tuần (thận trọng hơn); WHO cho phép từ >31 tuần nếu trẻ khỏe mạnh, ổn định lâm sàng."
     ]
   },
-
   "bcg_reaction": {
     "_about": "Diễn biến sau tiêm BCG. Nguồn: Báo Sức khỏe & Đời sống (cơ quan ngôn luận Bộ Y tế) dẫn BV Phổi Trung ương + Chương trình TCMR; BV Phổi Trung ương.",
     "core_message": "Loét, chảy mủ, đóng vảy ở tháng thứ 1–4 sau tiêm BCG là diễn biến MONG ĐỢI, không phải nhiễm trùng. Không nặn, không bôi thuốc linh tinh, không băng kín — chỉ giữ sạch và khô.",
     "normal_timeline": [
-      { "when": "Ngay sau tiêm", "what": "Nổi một nốt nhỏ tại chỗ tiêm, thường biến mất sau khoảng 30 phút", "level": "green" },
-      { "when": "1–3 ngày", "what": "Có thể sưng, đau nhẹ, sốt nhẹ — tự hết", "level": "green" },
-      { "when": "Khoảng 3–4 tuần", "what": "Vị trí tiêm nổi nốt sưng nhỏ, rồi thành vết loét đỏ cỡ đầu bút chì", "level": "green" },
-      { "when": "10–15 ngày sau đó", "what": "Nốt rỉ dịch hoặc chảy mủ trong vài tuần, rồi khô và đóng vảy", "level": "green" },
-      { "when": "Khoảng 2 tháng trở đi", "what": "Vảy rụng, để lại sẹo nhỏ khoảng 5mm, tồn tại nhiều năm", "level": "green" },
-      { "when": "10–20% số trẻ", "what": "Vết loét to hơn (5–8mm), có mủ, kéo dài 3–4 tháng, có khi trên 4 tháng mới liền sẹo. VẪN ĐƯỢC COI LÀ KHÁ THƯỜNG GẶP", "level": "green" }
+      {
+        "when": "Ngay sau tiêm",
+        "what": "Nổi một nốt nhỏ tại chỗ tiêm, thường biến mất sau khoảng 30 phút",
+        "level": "green"
+      },
+      {
+        "when": "1–3 ngày",
+        "what": "Có thể sưng, đau nhẹ, sốt nhẹ — tự hết",
+        "level": "green"
+      },
+      {
+        "when": "Khoảng 3–4 tuần",
+        "what": "Vị trí tiêm nổi nốt sưng nhỏ, rồi thành vết loét đỏ cỡ đầu bút chì",
+        "level": "green"
+      },
+      {
+        "when": "10–15 ngày sau đó",
+        "what": "Nốt rỉ dịch hoặc chảy mủ trong vài tuần, rồi khô và đóng vảy",
+        "level": "green"
+      },
+      {
+        "when": "Khoảng 2 tháng trở đi",
+        "what": "Vảy rụng, để lại sẹo nhỏ khoảng 5mm, tồn tại nhiều năm",
+        "level": "green"
+      },
+      {
+        "when": "10–20% số trẻ",
+        "what": "Vết loét to hơn (5–8mm), có mủ, kéo dài 3–4 tháng, có khi trên 4 tháng mới liền sẹo. VẪN ĐƯỢC COI LÀ KHÁ THƯỜNG GẶP",
+        "level": "green"
+      }
     ],
     "lymphadenitis": {
       "frequency": "Khoảng 1% trẻ, trong 6 tháng đầu",
@@ -267,56 +524,70 @@
       "'Nốt sẩn vỏ cam' ngay sau tiêm — không có nguồn chính thức Việt Nam nào dùng cụm từ này cho BCG."
     ]
   },
-
   "post_vaccination": {
     "_about": "Phản ứng sau tiêm. Nguồn: Thông tư 13/2026/TT-BYT Điều 12 + Quyết định 95/QĐ-PB ngày 30/6/2026, Phụ lục III mục I.3.",
     "_citation_warning": "Trích Thông tư 34/2018/TT-BYT là SAI kể từ 01/7/2026. Câu chữ gần như giữ nguyên nên nội dung không phải viết lại, chỉ đổi phần trích nguồn.",
-
     "observation": {
       "at_clinic_minutes": 30,
       "at_home_hours": 24,
       "quote": "Sau khi tiêm chủng: theo dõi đối tượng tiêm chủng tại điểm tiêm chủng ít nhất 30 phút, hướng dẫn cha, mẹ hoặc người giám hộ... tiếp tục theo dõi tại nhà ít nhất 24 giờ.",
       "note": "Là 24 GIỜ, không phải 48 giờ. Không có văn bản BYT nào quy định 48h."
     },
-
     "green": {
       "label": "Bình thường — theo dõi tại nhà",
-      "signs": ["Sốt ≤ 39°C", "Sưng, đau, đỏ tại chỗ tiêm", "Khó chịu, mệt mỏi, chán ăn"],
+      "signs": [
+        "Sốt ≤ 39°C",
+        "Sưng, đau, đỏ tại chỗ tiêm",
+        "Khó chịu, mệt mỏi, chán ăn"
+      ],
       "condition": "Và kéo dài ≤ 24 giờ"
     },
-
     "yellow": {
       "label": "Theo dõi sát — ít nhất 24 giờ tại nhà",
       "quote": "Tiếp tục theo dõi tại nhà ít nhất 24 giờ sau tiêm chủng về các dấu hiệu: toàn trạng, tinh thần, ăn, ngủ, thở, phát ban, triệu chứng tại chỗ tiêm, thông báo cho nhân viên y tế nếu có dấu hiệu bất thường.",
-      "checklist": ["Toàn trạng", "Tinh thần", "Ăn", "Ngủ", "Thở", "Phát ban", "Chỗ tiêm"]
+      "checklist": [
+        "Toàn trạng",
+        "Tinh thần",
+        "Ăn",
+        "Ngủ",
+        "Thở",
+        "Phát ban",
+        "Chỗ tiêm"
+      ]
     },
-
     "red": {
       "label": "Đưa đi khám NGAY",
       "quote": "Đưa ngay đối tượng tiêm chủng tới bệnh viện hoặc các cơ sở y tế gần nhất nếu sau tiêm chủng có một trong các dấu hiệu như sốt cao (≥ 39°C), co giật, trẻ khóc thét, quấy khóc kéo dài, li bì, bú kém, bỏ bú, khó thở, tím tái, phát ban và các biểu hiện bất thường khác hoặc khi phản ứng thông thường kéo dài trên 24 giờ sau tiêm chủng.",
       "signs": [
-        "Sốt cao ≥ 39°C", "Co giật", "Trẻ khóc thét", "Quấy khóc kéo dài",
-        "Li bì", "Bú kém", "Bỏ bú", "Khó thở", "Tím tái", "Phát ban",
+        "Sốt cao ≥ 39°C",
+        "Co giật",
+        "Trẻ khóc thét",
+        "Quấy khóc kéo dài",
+        "Li bì",
+        "Bú kém",
+        "Bỏ bú",
+        "Khó thở",
+        "Tím tái",
+        "Phát ban",
         "Các biểu hiện bất thường khác",
         "Phản ứng thông thường kéo dài trên 24 giờ (điều kiện độc lập)"
       ]
     },
-
     "two_fever_thresholds": {
       "warning": "RẤT DỄ NHẦM — hai mốc khác nhau",
       "before_vaccination": "≥ 38°C = ngưỡng HOÃN TIÊM (đánh giá TRƯỚC khi tiêm)",
       "after_vaccination": "≥ 39°C = ngưỡng ĐI KHÁM NGAY (SAU khi tiêm)"
     },
-
     "not_in_moh_documents": {
       "warning": "App có thể vẫn dùng nhưng PHẢI ghi nguồn khác, không gán cho Bộ Y tế",
       "items": [
         "Khóc thét kéo dài trên 3 giờ (mốc 3 giờ là tiêu chuẩn WHO/Brighton)",
-        "Da nổi vân tím", "Chi lạnh", "Sưng đỏ lan rộng chỗ tiêm"
+        "Da nổi vân tím",
+        "Chi lạnh",
+        "Sưng đỏ lan rộng chỗ tiêm"
       ]
     }
   },
-
   "deferral_contraindication": {
     "_about": "Nguồn: Quyết định 1575/QĐ-BYT ngày 27/3/2023.",
     "contraindication_from_1_month": [
@@ -353,7 +624,6 @@
     },
     "catch_up": "TT 13/2026 Điều 6: nếu chưa tiêm đúng lịch hoặc chưa đủ liều thì tiêm bù càng sớm càng tốt. Trường hợp trì hoãn trong TCMR phải sắp xếp tiêm bù ngay trong tháng."
   },
-
   "outdated_content_detection": {
     "_about": "Nhiều trang y tế thương mại Việt Nam (Vinmec, Long Châu, Tâm Anh, VNVC, hoatieu.vn) vẫn chép Quyết định 2470/QĐ-BYT (2019) ĐÃ BỊ BÃI BỎ.",
     "signals": [
@@ -363,20 +633,68 @@
       "Ghi mốc bilirubin >7 mg/dL cho vàng da (của QĐ 2470/2019 đã bị thay thế; QĐ 1575 không có con số)"
     ]
   },
-
   "sources": [
-    { "id": "tt52-2025", "title": "Thông tư 52/2025/TT-BYT, Điều 1", "role": "Bảng lịch tiêm theo tháng tuổi", "url": "https://cmsapi.tiemchungmorong.vn/assets/e5510aa2-618f-499a-8da6-7f4bbe05f33e" },
-    { "id": "tt13-2026", "title": "Thông tư 13/2026/TT-BYT", "role": "Danh mục bệnh bắt buộc, quy định hoạt động tiêm chủng (hiện hành)", "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-13-2026-TT-BYT-hoat-dong-tiem-chung-705873.aspx" },
-    { "id": "qd95-pb", "title": "Quyết định 95/QĐ-PB ngày 30/6/2026, Cục Phòng bệnh", "role": "Hướng dẫn tổ chức tiêm chủng và giám sát an toàn", "url": "https://luatvietnam.vn/y-te/quyet-dinh-95-qd-pb-2026-huong-dan-to-chuc-thuc-hien-tiem-chung-va-giam-sat-an-toan-444325-d1.html" },
-    { "id": "qd1575", "title": "Quyết định 1575/QĐ-BYT ngày 27/3/2023", "role": "Khám sàng lọc trước tiêm chủng cho trẻ em", "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1575-QD-BYT-2023-Huong-dan-kham-sang-loc-truoc-tiem-chung-tre-em-560859.aspx" },
-    { "id": "qd678", "title": "Quyết định 678/QĐ-BYT ngày 26/02/2025", "role": "Dự phòng lây truyền HIV, viêm gan B, giang mai từ mẹ sang con", "url": "https://luatvietnam.vn/y-te/quyet-dinh-678-qd-byt-2025-huong-dan-ky-thuat-du-phong-lay-truyen-hiv-viem-gan-b-giang-mai-tu-me-sang-con-428837-d1.html" },
-    { "id": "who-hepb-2017", "title": "WHO Hepatitis B position paper 2017", "role": "Hiệu quả liều muộn, lây truyền mẹ-con", "url": "https://cdn.who.int/media/docs/default-source/immunization/position_paper_documents/hepatitis-b/who-pp-hepb-2017-summary.pdf" },
-    { "id": "who-bcg-2018", "title": "WHO BCG position paper 2018 (WER 93/08)", "role": "Đồng tiêm với HepB, vấn đề không có sẹo, HIV", "url": "https://www.who.int/publications/i/item/who-wer9308-73-96" },
-    { "id": "bv-phoi-tw", "title": "Bệnh viện Phổi Trung ương — Biến chứng viêm hạch phản ứng sau tiêm BCG", "role": "Phản ứng sau BCG", "url": "https://benhvienphoitrunguong.vn/thong-tin-y-hoc/bai-viet/y-hoc-thuong-thuc/bien-chung-viem-hach-phan-ung-sau-tiem-phong-bcg-o-tre-em" },
-    { "id": "skds-bcg", "title": "Báo Sức khỏe & Đời sống (Bộ Y tế) — Tiêm phòng lao cho trẻ có gì đặc biệt", "role": "Mốc thời gian diễn biến BCG", "url": "https://suckhoedoisong.vn/tiem-phong-lao-cho-tre-co-gi-dac-biet-16938740.htm" },
-    { "id": "unicef-rota", "title": "UNICEF Việt Nam — Lịch uống vắc xin Rota trong TCMR", "role": "Rota vào TCMR", "url": "https://www.unicef.org/vietnam/vi/nhung-cau-chuyen/lich-uong-vac-xin-rota-trong-chuong-trinh-tiem-chung-mo-rong" }
+    {
+      "id": "tt52-2025",
+      "title": "Thông tư 52/2025/TT-BYT, Điều 1",
+      "role": "Bảng lịch tiêm theo tháng tuổi",
+      "url": "https://cmsapi.tiemchungmorong.vn/assets/e5510aa2-618f-499a-8da6-7f4bbe05f33e"
+    },
+    {
+      "id": "tt13-2026",
+      "title": "Thông tư 13/2026/TT-BYT",
+      "role": "Danh mục bệnh bắt buộc, quy định hoạt động tiêm chủng (hiện hành)",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-13-2026-TT-BYT-hoat-dong-tiem-chung-705873.aspx"
+    },
+    {
+      "id": "qd95-pb",
+      "title": "Quyết định 95/QĐ-PB ngày 30/6/2026, Cục Phòng bệnh",
+      "role": "Hướng dẫn tổ chức tiêm chủng và giám sát an toàn",
+      "url": "https://luatvietnam.vn/y-te/quyet-dinh-95-qd-pb-2026-huong-dan-to-chuc-thuc-hien-tiem-chung-va-giam-sat-an-toan-444325-d1.html"
+    },
+    {
+      "id": "qd1575",
+      "title": "Quyết định 1575/QĐ-BYT ngày 27/3/2023",
+      "role": "Khám sàng lọc trước tiêm chủng cho trẻ em",
+      "url": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1575-QD-BYT-2023-Huong-dan-kham-sang-loc-truoc-tiem-chung-tre-em-560859.aspx"
+    },
+    {
+      "id": "qd678",
+      "title": "Quyết định 678/QĐ-BYT ngày 26/02/2025",
+      "role": "Dự phòng lây truyền HIV, viêm gan B, giang mai từ mẹ sang con",
+      "url": "https://luatvietnam.vn/y-te/quyet-dinh-678-qd-byt-2025-huong-dan-ky-thuat-du-phong-lay-truyen-hiv-viem-gan-b-giang-mai-tu-me-sang-con-428837-d1.html"
+    },
+    {
+      "id": "who-hepb-2017",
+      "title": "WHO Hepatitis B position paper 2017",
+      "role": "Hiệu quả liều muộn, lây truyền mẹ-con",
+      "url": "https://cdn.who.int/media/docs/default-source/immunization/position_paper_documents/hepatitis-b/who-pp-hepb-2017-summary.pdf"
+    },
+    {
+      "id": "who-bcg-2018",
+      "title": "WHO BCG position paper 2018 (WER 93/08)",
+      "role": "Đồng tiêm với HepB, vấn đề không có sẹo, HIV",
+      "url": "https://www.who.int/publications/i/item/who-wer9308-73-96"
+    },
+    {
+      "id": "bv-phoi-tw",
+      "title": "Bệnh viện Phổi Trung ương — Biến chứng viêm hạch phản ứng sau tiêm BCG",
+      "role": "Phản ứng sau BCG",
+      "url": "https://benhvienphoitrunguong.vn/thong-tin-y-hoc/bai-viet/y-hoc-thuong-thuc/bien-chung-viem-hach-phan-ung-sau-tiem-phong-bcg-o-tre-em"
+    },
+    {
+      "id": "skds-bcg",
+      "title": "Báo Sức khỏe & Đời sống (Bộ Y tế) — Tiêm phòng lao cho trẻ có gì đặc biệt",
+      "role": "Mốc thời gian diễn biến BCG",
+      "url": "https://suckhoedoisong.vn/tiem-phong-lao-cho-tre-co-gi-dac-biet-16938740.htm"
+    },
+    {
+      "id": "unicef-rota",
+      "title": "UNICEF Việt Nam — Lịch uống vắc xin Rota trong TCMR",
+      "role": "Rota vào TCMR",
+      "url": "https://www.unicef.org/vietnam/vi/nhung-cau-chuyen/lich-uong-vac-xin-rota-trong-chuong-trinh-tiem-chung-mo-rong"
+    }
   ],
-
   "unverified": [
     "Có hay không bảng lịch tiêm chính thức thay thế TT 52/2025 sau 01/7/2026 — đã kiểm TT 13/2026 và QĐ 95/QĐ-PB, đều không có. Cần kiểm cổng Cục Phòng bệnh trước khi phát hành.",
     "Liều HBIG cho trẻ sơ sinh (IU/ml) — không có trong văn bản BYT nào.",
@@ -385,5 +703,40 @@
     "Nguyên tắc 'trẻ sinh non tính lịch theo tuổi thực' — suy ra từ QĐ 1575 + TT 52/2025, không có câu minh thị trong văn bản Việt Nam.",
     "Danh sách 10 tỉnh triển khai vắc-xin phế cầu cuối 2026.",
     "Ngưỡng bilirubin vàng da để hoãn tiêm — QĐ 1575 chỉ ghi 'vàng da mức độ nặng có chỉ định điều trị', không có con số."
-  ]
+  ],
+  "_content_review": {
+    "_about": "Phần mô tả cho bố mẹ, TÁCH BIỆT với phần trích văn bản pháp luật.",
+    "fields": [
+      "spec_text",
+      "if_missed",
+      "parent_note"
+    ],
+    "trich_nguyen_van": [
+      "hepb-birth",
+      "bcg"
+    ],
+    "do_du_an_viet": [
+      "dpt-booster",
+      "dpt-vgb-hib-1",
+      "dpt-vgb-hib-2",
+      "dpt-vgb-hib-3",
+      "ipv-1",
+      "ipv-2",
+      "je-1",
+      "je-2",
+      "je-3",
+      "measles-1",
+      "mr",
+      "opv-1",
+      "opv-2",
+      "opv-3",
+      "pcv-1",
+      "pcv-2",
+      "rota-1",
+      "rota-2",
+      "td"
+    ],
+    "⚠️": "spec_text/if_missed/parent_note của 19 mũi còn lại là do dự án diễn đạt lại, KHÔNG phải trích nguyên văn Thông tư. Nguyên tắc tiêm bù 'sớm nhất có thể, không bỏ mũi' là nguyên tắc chung của TCMR; mốc tuổi cụ thể cho từng mũi vẫn lấy từ bảng lịch.",
+    "reviewed_by": "CHƯA CÓ NGƯỜI DUYỆT"
+  }
 }

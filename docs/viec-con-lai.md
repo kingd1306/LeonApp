@@ -1,6 +1,6 @@
 # Việc còn lại
 
-Cập nhật 2026-12-04, sau commit `6b0770f` (pha 5).
+Cập nhật 2026-12-04, sau pha 6 (tiêm chủng).
 
 ## Đã xong
 
@@ -12,6 +12,7 @@ Cập nhật 2026-12-04, sau commit `6b0770f` (pha 5).
 | Pha 3 | Tăng trưởng + percentile WHO theo từng ngày tuổi | `app/core/growth.py`, `corpus/reference/who-*.json` |
 | Pha 4 | Hỏi đáp 3 tầng, lớp an toàn chạy trước mọi thứ | `app/core/safety.py`, `app/core/rag.py` |
 | Pha 5 | Kho 38 bài kiến thức + trang mục lục | `corpus/knowledge/` |
+| Pha 6 | Tiêm chủng 0–24 tháng + nhắc mũi quá hạn | `app/core/vaccination.py` |
 
 Quy mô: **4.294 dòng Python · 2.664 dòng nội dung · 528 test xanh · 19 route.**
 
@@ -77,28 +78,30 @@ Cần tài khoản của bạn, tôi không tự làm được.
 `vercel.json` và `api/index.py` đã sẵn sàng, `app/db.py` đã tự nhận ra
 Postgres hay SQLite.
 
-### 4. Lịch tiêm chủng — có dữ liệu, chưa có giao diện ⚠️
+### 4. ~~Lịch tiêm chủng~~ ✅ Xong ở pha 6
 
-Đây là **lỗ hổng lớn nhất về chức năng** còn lại, và nó dễ bị bỏ quên vì phần
-khó đã làm xong:
+Phủ 0–24 tháng (20 mũi, loại mũi 7 tuổi). Có `app/core/vaccination.py`, 4
+route, 2 template, ô nhắc trên trang chính, và số liệu "vì sao phải tiêm"
+(số ca mắc từ WHO GHO + tỉ lệ tiêm từ UNICEF). Không lưu giá, không nêu tên
+thương hiệu.
 
-- `corpus/reference/vaccination-vn.json` — có đủ lịch, ghi chú, nguồn pháp lý.
-- `VaccinationRecord` trong `app/models.py` — có bảng, có ràng buộc chống ghi trùng.
-- **Không route nào, không template nào, không query nào chạm tới cả hai.**
+Việc còn lại của phần này:
 
-Việc cần làm:
-
-- [ ] `app/core/vaccination.py` — đọc file JSON, ghép với ngày sinh và các mũi
-      đã tiêm, trả ra "mũi nào tới hạn / quá hạn / đã tiêm".
-- [ ] Route `GET|POST /b/{token}/tiem-chung`.
-- [ ] Template, và một ô nhắc trên trang chính khi có mũi quá hạn.
-- [ ] Ưu tiên cao nhất: **viêm gan B trong 24 giờ đầu** — đây là mũi hay bị bỏ
-      sót nhất ở Việt Nam (86% so với BCG 96%), và app biết ngày giờ sinh nên
-      nó nhắc được đúng lúc còn kịp.
-- [ ] Test, gồm trường hợp bé sinh non (ngưỡng hoãn theo tuổi thai trong
-      `gestational_age_weeks()` đã có sẵn, chưa được dùng).
-
----
+- [ ] **Kiểm cổng Cục Phòng bệnh** xem đã có bảng lịch chính thức thay thế
+      Thông tư 52/2025 chưa (bị bãi bỏ từ 01/7/2026, chưa có bảng thay thế).
+      Giao diện đang nói rõ điều này, nhưng nó cần được kiểm lại trước khi
+      phát hành.
+- [ ] **Duyệt y khoa phần nội dung mới.** `spec_text` / `if_missed` /
+      `parent_note` của 19 mũi ngoài tháng đầu là do dự án diễn đạt lại,
+      không trích nguyên văn thông tư — xem khóa `_content_review` trong
+      `vaccination-vn.json`.
+- [ ] 🔴 **Giấy phép WHO GHO.** Số ca mắc bệnh lấy từ WHO Global Health
+      Observatory, công bố theo CC BY-NC-SA 3.0 IGO. **NC = không dùng
+      thương mại.** Nếu app gắn affiliate thì phải xin phép WHO hoặc bỏ
+      phần số ca mắc. Phần tỉ lệ tiêm (UNICEF, CC BY 3.0 IGO) không vướng.
+      Cùng loại vấn đề với chuẩn tăng trưởng WHO.
+- [ ] Chưa dùng `gestational_age_weeks()` để tự động cảnh báo ngưỡng hoãn
+      tiêm cho bé sinh non dưới 34 tuần. Hiện chỉ hiện khối quy tắc chung.
 
 ## 🟢 Làm được bất cứ lúc nào
 

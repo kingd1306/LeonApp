@@ -99,11 +99,33 @@
 </section>
 {% endif %}
 
+{# ── Nhắc tiêm chủng. Viêm gan B sơ sinh chỉ có cửa sổ 24 giờ ── #}
+{% if vaccination %}
+{% set top = vaccination.next_up %}
+<section class="rounded-2xl border-2 {% if vaccination.overdue %}border-red-500 bg-red-50{% else %}border-amber-400 bg-amber-50{% endif %} p-5 mb-4"
+         {% if vaccination.overdue %}role="alert"{% endif %}>
+  <h2 class="font-semibold mb-1 {% if vaccination.overdue %}text-red-800{% endif %}">
+    {% if vaccination.overdue %}🔴{% else %}🟡{% endif %} {{ top.vaccine.name_vi }}
+  </h2>
+  <p class="text-[15px] leading-relaxed {% if vaccination.overdue %}text-red-900{% endif %}">
+    Lịch là {{ top.vaccine.age_label|lower }}.
+    {%- if top.status == 'overdue' %} Mũi này nên tiêm sớm — lỡ lịch không có nghĩa là bỏ.{% endif %}
+  </p>
+  <a href="/b/{{ baby.secret_token }}/tiem-chung"
+     class="tap inline-block mt-3 text-sm underline font-medium {% if vaccination.overdue %}text-red-900{% endif %}">
+    Xem lịch tiêm chủng
+    {%- if vaccination.doses|selectattr('status','in',['overdue','due'])|list|length > 1 %}
+    ({{ vaccination.doses|selectattr('status','in',['overdue','due'])|list|length }} mũi cần để ý){% endif %}
+  </a>
+</section>
+{% endif %}
+
 <nav class="grid grid-cols-2 gap-3 mb-5 text-center text-sm">
   <a href="/b/{{ baby.secret_token }}/nhat-ky" class="card bg-white border border-slate-200 rounded-2xl py-3">Nhật ký</a>
   <a href="/b/{{ baby.secret_token }}/tang-truong" class="card bg-white border border-slate-200 rounded-2xl py-3">Tăng trưởng</a>
   <a href="/b/{{ baby.secret_token }}/hoi" class="card bg-white border border-slate-200 rounded-2xl py-3">Hỏi đáp</a>
   <a href="/b/{{ baby.secret_token }}/kien-thuc" class="card bg-white border border-slate-200 rounded-2xl py-3">Kiến thức</a>
+  <a href="/b/{{ baby.secret_token }}/tiem-chung" class="card bg-white border border-slate-200 rounded-2xl py-3 col-span-2">Tiêm chủng</a>
 </nav>
 
 {# ── Dòng thời gian theo ngày tuổi ── #}
