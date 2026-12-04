@@ -1,0 +1,11 @@
+{
+  "_about": "Sổ ghi việc duyệt y khoa. Mỗi mục lưu mã băm nội dung TẠI THỜI ĐIỂM DUYỆT; nội dung đổi sau đó thì file tự quay về trạng thái 'đã sửa sau khi duyệt'. Xem app/core/review.py.",
+  "_quy_tac": [
+    "Không sửa tay mục 'reviews' — dùng tools/ghi_duyet.py để mã băm luôn khớp.",
+    "Mỗi người duyệt phải có bằng cấp và nơi công tác. Ghi 'bác sĩ' suông là không đủ để bố mẹ đánh giá.",
+    "independent: false khi người duyệt cũng là người làm ra app. Tự duyệt không vô giá trị, nhưng nó là loại bảo đảm khác và giao diện phải nói đúng loại nào.",
+    "scope: 'full' là đọc kỹ từng dòng, 'skim' là đọc lướt. Ghi đúng mức độ thật."
+  ],
+  "reviewers": {},
+  "reviews": {}
+}
