@@ -1,8 +1,24 @@
+# Thư viện app CẦN KHI CHẠY. Mọi thứ ở đây đều được import từ app/ hoặc api/.
+# Thứ nào chỉ dùng lúc phát triển thì để requirements-dev.txt — file này đi
+# thẳng vào gói hàm trên Vercel, và gói hàm có giới hạn dung lượng.
+
 fastapi==0.115.6
-uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
-alembic==1.14.0
 jinja2==3.1.5
 python-multipart==0.0.20
 psycopg[binary]==3.2.3
 pydantic-settings==2.7.0
+
+# app/core/safety.py đọc red-flags.yaml — đây là module nhận diện dấu hiệu
+# nguy hiểm, import ở ngay tầng đầu của app/main.py.
+#
+# Trước đây pyyaml nằm ở requirements-dev.txt và production vẫn chạy, nhưng
+# chạy NHỜ MAY: uvicorn[standard] kéo theo pyyaml như một extra. Bỏ uvicorn
+# đi là `import yaml` chết ngay lúc nạp module, và mọi trang trả 500 — kể cả
+# trang không liên quan gì tới cờ đỏ. Khai thẳng ở đây.
+pyyaml==6.0.2
+
+# Chỉ để chạy `make dev` trên máy. Vercel không dùng tới: hàm nhận thẳng
+# đối tượng ASGI. Để ở đây vì nó cũng là cách chạy app trong môi trường
+# tự host.
+uvicorn[standard]==0.34.0

@@ -1,4 +1,9 @@
 -r requirements.txt
+
 pytest==8.3.4
-httpx==0.28.1
-pyyaml==6.0.2
+httpx==0.28.1          # TestClient của Starlette chạy trên httpx
+
+# Chỉ dùng khi đổi cấu trúc bảng. Không import ở đâu trong app/ hay api/,
+# nên không cần có mặt trong gói hàm production — migration chạy tay từ máy
+# mình, xem docs/huong-dan-deploy.md.
+alembic==1.14.0
