@@ -112,3 +112,26 @@ def test_be_duoi_1_thang_van_duoc_canh_bao_sot_38_do_sau_tiem(client, token):
     nói rõ quy tắc nào thắng."""
     r = client.get(f"/b/{token}/tiem-chung/bcg")
     assert "38" in r.text and "cấp cứu" in r.text
+
+
+def test_lich_tiem_xep_theo_thu_tu_thoi_gian(client, token):
+    """Mũi 24 giờ đầu phải nằm trên cùng.
+
+    Trang này gom các mũi theo mốc tuổi. Jinja `groupby` tự sắp xếp theo thứ
+    được gom, nên gom theo NHÃN sẽ sắp theo bảng chữ cái: "12 tháng tuổi"
+    đứng trước "2 tháng tuổi", và "Trong 24 giờ đầu sau sinh" rơi xuống cuối
+    trang. Mũi đó là viêm gan B sơ sinh, cửa sổ chỉ 24 giờ — đẩy nó xuống
+    cuối là hỏng đúng chỗ quan trọng nhất.
+    """
+    page = client.get(f"/b/{token}/tiem-chung").text
+    vi_tri = [page.find(m) for m in (
+        "Trong 24 giờ đầu sau sinh",
+        "2 tháng tuổi",
+        "12 tháng tuổi",
+        # Phải đủ dài để không trùng với tiêu đề "Toàn bộ lịch 0–24 tháng"
+        "24 tháng (1 năm sau mũi 1)",
+    )]
+    assert all(v > 0 for v in vi_tri), f"Thiếu mốc tuổi trên trang: {vi_tri}"
+    assert vi_tri == sorted(vi_tri), (
+        "Các mốc tuổi không xếp theo thứ tự thời gian: " + str(vi_tri)
+    )

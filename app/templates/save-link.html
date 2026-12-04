@@ -1,40 +1,46 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Lưu lại đường link — Leon App{% endblock %}
 {% block body %}
-<header class="pt-10 pb-6">
-  <h1 class="text-2xl font-semibold">Xong rồi!</h1>
-  <p class="muted text-slate-500 mt-2">Hồ sơ của bé {{ baby.name }} đã được tạo.</p>
+
+<header class="pagehead" style="padding-top:36px">
+  <h1>Hồ sơ của {{ baby.name }} đã sẵn sàng</h1>
+  <p class="lead muted" style="margin-top:10px">Còn một việc, và việc này không
+    làm lại được: hãy lưu đường link bên dưới.</p>
 </header>
 
-<div class="card bg-amber-50 border border-amber-300 rounded-2xl p-5 mb-5">
-  <h2 class="font-semibold mb-2">⚠️ Hãy lưu đường link này lại ngay</h2>
-  <p class="text-sm leading-relaxed mb-4">
-    Đường link này <strong>chính là chìa khóa</strong> vào hồ sơ của bé.
-    Không có mật khẩu, không có đăng nhập. Mất link là mất dữ liệu.
-  </p>
-  <div class="bg-white border border-amber-300 rounded-xl p-3 mb-3 break-all font-mono text-xs select-all"
-       id="link">{{ request.base_url }}b/{{ baby.secret_token }}</div>
-  <button type="button" onclick="copyLink()"
-          class="btn-primary tap w-full rounded-xl bg-amber-600 text-white font-medium">
-    Sao chép link
-  </button>
-  <ul class="text-sm mt-4 space-y-1.5 leading-relaxed">
-    <li>· Gửi cho vợ/chồng qua Zalo để cùng ghi, cùng xem</li>
-    <li>· Lưu vào ghi chú điện thoại</li>
-    <li>· Thêm vào màn hình chính để mở nhanh lúc 3h sáng</li>
-  </ul>
+<div class="note note-watch">
+  <h2>{{ icon('canh-bao', 20) }} Mất link là mất dữ liệu</h2>
+  <p>Đường link này <strong>chính là chìa khóa</strong> vào hồ sơ của bé. Không
+    có mật khẩu, không có đăng nhập, nên cũng không có nút "quên mật khẩu".</p>
 </div>
 
-<a href="/b/{{ baby.secret_token }}"
-   class="btn-primary tap w-full rounded-xl bg-calm-600 text-white font-medium flex items-center justify-center">
+<div class="code" id="link">{{ request.base_url }}b/{{ baby.secret_token }}</div>
+
+<button type="button" onclick="copyLink(this)" class="btn" style="margin-top:12px">
+  Sao chép link
+</button>
+
+<section class="block">
+  <h2 class="label">Ba chỗ nên lưu</h2>
+  <ul class="list">
+    <li><div class="row"><div class="row-main">Gửi cho vợ hoặc chồng qua Zalo —
+      hai người cùng một link thì nhật ký là chung</div></div></li>
+    <li><div class="row"><div class="row-main">Dán vào ghi chú điện thoại</div></div></li>
+    <li><div class="row"><div class="row-main">Thêm vào màn hình chính, để mở
+      được bằng một ngón tay lúc 3 giờ sáng</div></div></li>
+  </ul>
+</section>
+
+<a href="/b/{{ baby.secret_token }}" class="btn btn-primary" style="margin-top:20px">
   Tôi đã lưu link, vào app
 </a>
-<div class="h-10"></div>
+<div style="height:40px"></div>
 
 <script>
-function copyLink() {
+function copyLink(btn) {
   var t = document.getElementById('link').textContent.trim();
-  var done = function () { event.target.textContent = '✓ Đã sao chép'; };
+  var done = function () { btn.textContent = 'Đã sao chép'; };
   if (navigator.clipboard) { navigator.clipboard.writeText(t).then(done, function(){}); }
   else {
     var ta = document.createElement('textarea');

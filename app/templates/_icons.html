@@ -1,0 +1,68 @@
+{#
+  Bộ biểu tượng vẽ tay, thay cho emoji.
+
+  Emoji trông khác nhau trên từng máy — 🍼 trên Android không giống trên
+  iPhone, và 💩 thì không hợp với một app có lúc phải nói "đưa bé đi cấp cứu".
+  Quan trọng hơn: emoji 🟢🟡🔴 mã hóa trạng thái CHỈ bằng màu. Người mù màu
+  đỏ–lục đọc xong không biết gì, và ở chế độ ban đêm mọi thứ đều đỏ nên màu
+  mất hẳn ý nghĩa. Vì vậy mọi chỗ dùng biểu tượng trạng thái đều kèm chữ.
+
+  Tất cả dùng currentColor để thừa hưởng màu của chỗ đặt nó.
+#}
+
+{% macro icon(name, size=24) -%}
+<svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true" focusable="false">
+  {%- if name == 'bu' -%}
+    <path d="M10 2h4"/><path d="M11 2v3.2a2 2 0 0 1-.46 1.28L9.2 8.1A3 3 0 0 0 8.5 10v9a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3v-9a3 3 0 0 0-.7-1.9l-1.34-1.62A2 2 0 0 1 13 5.2V2"/><path d="M8.6 13h6.8"/><path d="M8.6 16.5h6.8"/>
+  {%- elif name == 'ngu' -%}
+    <path d="M20.5 14.3A8.2 8.2 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/>
+  {%- elif name == 'ta' -%}
+    <path d="M4.2 6.5h15.6l-1.3 6.6A7.3 7.3 0 0 1 12 19.2a7.3 7.3 0 0 1-6.5-6.1Z"/><path d="M4.2 6.5V4.9h3.4"/><path d="M19.8 6.5V4.9h-3.4"/><path d="M12 19.2V22"/>
+  {%- elif name == 'can' -%}
+    <path d="M12 4.6a2 2 0 1 0 0-.2"/><path d="M5.5 20h13l-2-10h-9Z"/><path d="M9.2 10 12 6.5l2.8 3.5"/>
+  {%- elif name == 'hoi' -%}
+    <path d="M5 5h14v10H9l-4 4Z"/><path d="M9.8 8.4a2.3 2.3 0 1 1 2.9 2.2v1.1"/><path d="M12.7 13.6h.01"/>
+  {%- elif name == 'sach' -%}
+    <path d="M4 4.8h6a2.5 2.5 0 0 1 2 2.5V20a2 2 0 0 0-2-1.6H4Z"/><path d="M20 4.8h-6a2.5 2.5 0 0 0-2 2.5V20a2 2 0 0 1 2-1.6h6Z"/>
+  {%- elif name == 'tiem' -%}
+    <path d="m15.5 3.5 5 5"/><path d="m18 6-9.3 9.3a2 2 0 0 0-.55 1.05L7.5 20l3.65-.65a2 2 0 0 0 1.05-.55L21.5 9.5"/><path d="m10.5 8.5 5 5"/><path d="M6 17 3 20"/>
+  {%- elif name == 'nhat-ky' -%}
+    <path d="M6 3.5h12v17H6Z"/><path d="M6 8H3.5"/><path d="M6 12H3.5"/><path d="M6 16H3.5"/><path d="M9.5 8h5"/><path d="M9.5 12h5"/>
+  {%- elif name == 'chevron' -%}
+    <path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>
+  {%- elif name == 'back' -%}
+    <path d="M19 12H5.5"/><path d="m11 5.5-5.5 6.5 5.5 6.5"/>
+  {%- elif name == 'check' -%}
+    <path d="m4.5 12.5 5 5 10-11"/>
+  {%- elif name == 'canh-bao' -%}
+    <path d="M12 3.8 21.2 20H2.8Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/>
+  {%- elif name == 'dem' -%}
+    <path d="M19.8 14.2A7.6 7.6 0 0 1 9.8 4.2a7.9 7.9 0 1 0 10 10Z"/>
+  {%- elif name == 'ngay' -%}
+    <circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+  {%- elif name == 'dang-chay' -%}
+    <circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3 2"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
+{#
+  Dấu trạng thái: ba mức của app. Luôn gồm hình + chữ, không bao giờ chỉ màu.
+  Hình khác nhau giữa ba mức (tròn đặc / tròn rỗng có gạch / tam giác) để
+  phân biệt được cả khi in đen trắng.
+#}
+{% macro muc(level, label='') -%}
+{%- set ten = {'green':'Bình thường','yellow':'Cần để ý','red':'Đi khám'} -%}
+<span class="muc muc-{{ level }}">
+  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+    {%- if level == 'red' -%}<path d="M7 1.2 13.2 12.4H.8Z" fill="currentColor"/>
+    {%- elif level == 'yellow' -%}<circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/>
+    {%- elif level == 'green' -%}<circle cx="7" cy="7" r="5.6" fill="currentColor"/>
+    {%- else -%}<circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.6 2.4"/>
+    {%- endif -%}
+  </svg>
+  <span>{{ label or ten.get(level, 'Chưa có dữ liệu') }}</span>
+</span>
+{%- endmacro %}

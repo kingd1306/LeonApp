@@ -1,53 +1,76 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Nhật ký — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
-  <h1 class="text-xl font-semibold mt-3">Nhật ký</h1>
-  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
+
+{#
+  Bản cũ in thẳng giá trị enum ra màn hình: bố mẹ đọc được "dirty", "yellow".
+  Đó là tên cột trong database, không phải tiếng Việt. Hai bảng dưới đây dịch
+  lại — và vì màu phân là dấu hiệu y tế, ba màu cờ đỏ được ghi kèm chữ chứ
+  không chỉ đổi màu chữ.
+#}
+{% set LOAI_TA = {'wet':'Ướt','dirty':'Có phân','both':'Ướt và có phân','dry':'Khô'} %}
+{% set MAU_PHAN = {
+  'meconium':'phân su','transitional':'chuyển tiếp','yellow':'vàng hạt',
+  'green':'xanh lá','brown':'nâu','black':'đen','red':'có máu',
+  'white':'bạc màu','other':'màu khác'} %}
+{% set MAU_CO_DO = ['black', 'red', 'white'] %}
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
 </header>
+<div class="pagehead">
+  <h1>Nhật ký</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
 
 {% if not entries %}
-<div class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <p class="leading-relaxed">
-    Chưa có bản ghi nào. Dùng ba nút ở trang chính để ghi cữ bú, giấc ngủ và tã.
-  </p>
-  <p class="text-sm muted text-slate-500 mt-3 leading-relaxed">
+<div class="panel">
+  <p>Chưa có bản ghi nào. Dùng ba nút ở cuối trang chính để ghi cữ bú, giấc
+     ngủ và tã.</p>
+  <p class="meta" style="margin-top:12px">
     Ghi được bao nhiêu hay bấy nhiêu. Nhật ký này để bạn trả lời bác sĩ khi
     được hỏi "bé bú mấy cữ, đi ngoài mấy lần" — không phải để chấm điểm bạn.
   </p>
 </div>
 {% endif %}
 
-{% for e in entries %}
-<div class="card bg-white border border-slate-200 rounded-2xl p-4 mb-2 flex items-start gap-3">
-  <span class="text-xl leading-none pt-1">{{ e.icon }}</span>
-  <div class="min-w-0 flex-1">
-    <div class="flex justify-between gap-2">
-      <span class="font-medium">{{ e.label }}</span>
-      <span class="text-xs muted text-slate-500 shrink-0">{{ e.at.strftime('%d/%m %H:%M') }}</span>
+<ul class="list">
+  {% for e in entries %}
+  <li>
+    <div class="row">
+      {{ icon(('bu' if e.kind == 'bu' else 'ngu' if e.kind == 'ngu' else 'ta'), 21) }}
+      <div class="row-main">
+        <div class="row-title">{{ e.label }}</div>
+        <p class="meta" style="margin:2px 0 0">
+          {% if e.kind in ('bu', 'ngu') %}
+            {% if e.record.ended_at %}
+              {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
+            {% else %}
+              Đang diễn ra
+            {% endif %}
+          {% else %}
+            {{ LOAI_TA.get(e.record.diaper_type.value, e.record.diaper_type.value) }}
+            {%- if e.record.color %}, {{ MAU_PHAN.get(e.record.color.value, e.record.color.value) }}
+              {%- if e.record.color.value in MAU_CO_DO %} — màu cần cho bác sĩ xem{% endif %}
+            {%- endif %}
+          {% endif %}
+        </p>
+      </div>
+      <div class="row-side">
+        <div>{{ e.at.strftime('%H:%M') }}</div>
+        <div class="fine">{{ e.at.strftime('%d/%m') }}</div>
+      </div>
+      <form method="post" action="/b/{{ baby.secret_token }}/xoa/{{ e.kind }}/{{ e.id }}"
+            onsubmit="return confirm('Xóa bản ghi {{ e.label }} lúc {{ e.at.strftime('%H:%M %d/%m') }}?')">
+        <button class="btn-quiet">Xóa</button>
+      </form>
     </div>
-    <p class="text-sm muted text-slate-500 mt-1">
-      {% if e.kind == 'bu' %}
-        {% if e.record.ended_at %}
-          Kéo dài {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
-        {% else %}Đang bú{% endif %}
-      {% elif e.kind == 'ngu' %}
-        {% if e.record.ended_at %}
-          Kéo dài {{ ((e.record.ended_at - e.record.started_at).total_seconds() / 60)|round|int }} phút
-        {% else %}Đang ngủ{% endif %}
-      {% else %}
-        {{ e.record.diaper_type.value }}{% if e.record.color %} · {{ e.record.color.value }}{% endif %}
-      {% endif %}
-    </p>
-  </div>
-  <form method="post" action="/b/{{ baby.secret_token }}/xoa/{{ e.kind }}/{{ e.id }}">
-    <button class="text-xs muted text-slate-500 underline px-2 py-1">Xóa</button>
-  </form>
-</div>
-{% endfor %}
+  </li>
+  {% endfor %}
+</ul>
 
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
-  Bản ghi đã xóa chỉ được ẩn đi, không mất khỏi cơ sở dữ liệu.
+<footer class="foot">
+  <p>Bản ghi đã xóa chỉ được ẩn đi, không mất khỏi cơ sở dữ liệu.</p>
 </footer>
 {% endblock %}

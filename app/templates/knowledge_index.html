@@ -1,28 +1,31 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Kiến thức — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
-  <h1 class="text-xl font-semibold mt-3">Kiến thức</h1>
-  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
-</header>
 
-<p class="text-[15px] leading-relaxed mb-5">
-  Mỗi bài bắt đầu bằng <strong>câu trả lời ngắn</strong>, rồi mới tới chi tiết,
-  và bài nào cũng nói rõ <strong>khi nào cần đi khám</strong>.
-  Nếu bạn biết mình muốn hỏi gì, dùng
-  <a href="/b/{{ baby.secret_token }}/hoi" class="underline">ô hỏi đáp</a> sẽ nhanh hơn.
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
+</header>
+<div class="pagehead">
+  <h1>Kiến thức</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
+
+<p class="lead muted" style="margin-bottom:8px">
+  Mỗi bài mở đầu bằng câu trả lời ngắn, rồi mới tới chi tiết, và bài nào cũng
+  nói rõ khi nào cần đi khám. Biết mình muốn hỏi gì thì
+  <a href="/b/{{ baby.secret_token }}/hoi">ô hỏi đáp</a> nhanh hơn.
 </p>
 
 {% for group, articles in groups %}
-<section class="mb-5">
-  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">{{ group|upper }}</h2>
-  <ul class="space-y-2">
+<section class="block">
+  <h2 class="label">{{ group }}</h2>
+  <ul class="list">
     {% for a in articles %}
     <li>
-      <a href="/b/{{ baby.secret_token }}/kien-thuc/{{ a.key }}"
-         class="card tap block bg-white border border-slate-200 rounded-2xl p-4">
-        <span class="font-medium">{{ a.title }}</span>
+      <a class="row" href="/b/{{ baby.secret_token }}/kien-thuc/{{ a.key }}">
+        <span class="row-main row-title">{{ a.title }}</span>
+        {{ icon('chevron', 18) }}
       </a>
     </li>
     {% endfor %}
@@ -30,9 +33,9 @@
 </section>
 {% endfor %}
 
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
-  Nội dung viết từ <strong>NHS, WHO và MedlinePlus</strong>, mỗi bài có trích
-  nguồn ở cuối. Chưa qua rà soát của nhân viên y tế. Nếu bạn thấy bé có dấu
-  hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.
+<footer class="foot">
+  <p>Nội dung viết từ <strong>NHS, WHO và MedlinePlus</strong>, mỗi bài có trích
+     nguồn ở cuối. Chưa qua rà soát của nhân viên y tế.</p>
+  <p>Nếu bạn thấy bé có dấu hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.</p>
 </footer>
 {% endblock %}

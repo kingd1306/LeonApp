@@ -1,110 +1,112 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, muc %}
 {% block title %}Tăng trưởng — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
-  <h1 class="text-xl font-semibold mt-3">Tăng trưởng</h1>
-  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
 </header>
+<div class="pagehead">
+  <h1>Tăng trưởng</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
 
 {% if assessment %}
-<section class="rounded-2xl p-5 mb-4 border-2
-  {% if assessment.level == 'red' %}border-red-500 bg-red-50
-  {% elif assessment.level == 'yellow' %}border-amber-400 bg-amber-50
-  {% else %}border-calm-500 bg-white card{% endif %}">
-  <h2 class="font-semibold mb-2
-    {% if assessment.level == 'red' %}text-red-800{% endif %}">
-    {% if assessment.level == 'red' %}🔴{% elif assessment.level == 'yellow' %}🟡{% else %}🟢{% endif %}
-    {{ assessment.headline }}
-  </h2>
-  <p class="text-[15px] leading-relaxed
-    {% if assessment.level == 'red' %}text-red-900{% endif %}">{{ assessment.detail }}</p>
-</section>
+<div class="note note-{{ 'alert' if assessment.level == 'red' else 'watch' if assessment.level == 'yellow' else 'ok' }}"
+     {% if assessment.level == 'red' %}role="alert"{% endif %}>
+  <h2>{{ muc(assessment.level) }}</h2>
+  <p class="lead" style="margin-bottom:8px">{{ assessment.headline }}</p>
+  <p>{{ assessment.detail }}</p>
+</div>
 {% endif %}
 
 {% if points %}
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-3">LẦN ĐO GẦN NHẤT</h2>
-  {% for p in points %}
-  <div class="flex justify-between items-baseline gap-2 py-2 {% if not loop.last %}border-b border-slate-100{% endif %}">
-    <span class="font-medium">{{ p.label }}</span>
-    <span class="text-right">
-      <span class="font-semibold">{{ p.value }}</span>
-      {% if p.point %}
-      <span class="block text-xs muted text-slate-500">phân vị {{ p.point.percentile|round|int }}</span>
-      {% else %}
-      <span class="block text-xs muted text-slate-500">ngoài phạm vi bảng chuẩn</span>
-      {% endif %}
-    </span>
-  </div>
-  {% endfor %}
-  <p class="text-sm muted text-slate-500 mt-3 leading-relaxed">
+<section class="block">
+  <h2 class="label">Lần đo gần nhất</h2>
+  <ul class="list">
+    {% for p in points %}
+    <li>
+      <div class="row">
+        <div class="row-main row-title">{{ p.label }}</div>
+        <div class="row-side">
+          <div style="font-weight:500;color:var(--ink);font-size:17px">{{ p.value }}</div>
+          <div class="fine">
+            {% if p.point %}phân vị {{ p.point.percentile|round|int }}
+            {% else %}ngoài phạm vi bảng chuẩn{% endif %}
+          </div>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hint" style="margin-top:14px">
     Phân vị không phải điểm số. Bé ở phân vị 10 hay 90 đều có thể hoàn toàn
     khỏe mạnh — điều quan trọng là bé tăng đều theo thời gian.
-    {% if age.is_corrected %}
-    Vì bé sinh non, phân vị được tra theo <strong>tuổi hiệu chỉnh</strong>.
-    {% endif %}
+    {% if age.is_corrected %}Vì bé sinh non, phân vị được tra theo
+    <strong>tuổi hiệu chỉnh</strong>.{% endif %}
   </p>
 </section>
 {% endif %}
 
-<form method="post" action="/b/{{ baby.secret_token }}/tang-truong"
-      class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <input type="hidden" name="client_uid" value="{{ form_uid }}">
-  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-3">THÊM LẦN ĐO</h2>
+<section class="block">
+  <h2 class="label">Thêm lần đo</h2>
+  <form method="post" action="/b/{{ baby.secret_token }}/tang-truong">
+    <input type="hidden" name="client_uid" value="{{ form_uid }}">
 
-  <label class="block mb-3">
-    <span class="text-sm font-medium">Cân nặng (gam)</span>
-    <input type="number" name="weight_g" inputmode="numeric" min="500" max="10000"
-           class="tap mt-1 w-full rounded-xl border border-slate-300 px-4 text-lg bg-transparent">
-  </label>
+    <label class="field">
+      <span>Cân nặng (gam)</span>
+      <input class="input" type="number" name="weight_g" inputmode="numeric"
+             min="500" max="10000" placeholder="3300">
+    </label>
+    <label class="field">
+      <span>Chiều dài (cm)</span>
+      <input class="input" type="number" name="length_cm" step="0.1" min="30" max="80">
+    </label>
+    <label class="field">
+      <span>Vòng đầu (cm)</span>
+      <input class="input" type="number" name="head_circumference_cm" step="0.1" min="25" max="50">
+    </label>
+    <label class="field">
+      <span>Đo ở đâu</span>
+      <select class="input" name="measured_place">
+        <option value="home">Ở nhà</option>
+        <option value="clinic">Ở cơ sở y tế</option>
+      </select>
+      <span class="hint">Cân ở nhà thường lệch vài chục gam giữa các lần. Ghi
+        rõ nơi đo để sau này bạn biết nên tin con số nào hơn.</span>
+    </label>
 
-  <label class="block mb-3">
-    <span class="text-sm font-medium">Chiều dài (cm)</span>
-    <input type="number" name="length_cm" step="0.1" min="30" max="80"
-           class="tap mt-1 w-full rounded-xl border border-slate-300 px-4 text-lg bg-transparent">
-  </label>
-
-  <label class="block mb-3">
-    <span class="text-sm font-medium">Vòng đầu (cm)</span>
-    <input type="number" name="head_circumference_cm" step="0.1" min="25" max="50"
-           class="tap mt-1 w-full rounded-xl border border-slate-300 px-4 text-lg bg-transparent">
-  </label>
-
-  <label class="block mb-4">
-    <span class="text-sm font-medium">Đo ở đâu</span>
-    <select name="measured_place"
-            class="tap mt-1 w-full rounded-xl border border-slate-300 px-4 text-lg bg-transparent">
-      <option value="home">Ở nhà</option>
-      <option value="clinic">Ở cơ sở y tế</option>
-    </select>
-  </label>
-
-  <button class="tap btn-primary w-full rounded-2xl bg-calm-600 text-white font-semibold text-lg border border-calm-700">
-    Lưu lần đo
-  </button>
-</form>
+    <button class="btn btn-primary">Lưu lần đo</button>
+  </form>
+</section>
 
 {% if records %}
-<section class="mb-4">
-  <h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">LỊCH SỬ</h2>
-  {% for r in records %}
-  <div class="card bg-white border border-slate-200 rounded-2xl p-4 mb-2 flex justify-between gap-2">
-    <span class="text-sm muted text-slate-500">{{ r.measured_at.strftime('%d/%m %H:%M') }}</span>
-    <span class="text-sm text-right">
-      {% if r.weight_g %}{{ r.weight_g }} g{% endif %}
-      {% if r.length_cm %} · {{ r.length_cm }} cm{% endif %}
-      {% if r.head_circumference_cm %} · vòng đầu {{ r.head_circumference_cm }} cm{% endif %}
-    </span>
-  </div>
-  {% endfor %}
+<section class="block">
+  <h2 class="label">Lịch sử</h2>
+  <ul class="list">
+    {% for r in records %}
+    <li>
+      <div class="row">
+        <div class="row-main">
+          {% if r.weight_g %}{{ r.weight_g }} g{% endif %}
+          {%- if r.length_cm %}{% if r.weight_g %}, {% endif %}{{ r.length_cm }} cm{% endif %}
+          {%- if r.head_circumference_cm %}, vòng đầu {{ r.head_circumference_cm }} cm{% endif %}
+        </div>
+        <div class="row-side">
+          <div>{{ r.measured_at.strftime('%d/%m') }}</div>
+          <div class="fine">{{ r.measured_at.strftime('%H:%M') }}</div>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 {% endif %}
 
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
+<footer class="foot">
   {% if not baby.birth_weight_g %}
-  Chưa có cân nặng lúc sinh nên app không đối chiếu được mức sụt cân.
+  <p>Chưa có cân nặng lúc sinh nên app không đối chiếu được mức sụt cân.</p>
   {% endif %}
-  Chuẩn tăng trưởng theo {{ attribution }}.
+  <p>Chuẩn tăng trưởng theo {{ attribution }}.</p>
 </footer>
 {% endblock %}

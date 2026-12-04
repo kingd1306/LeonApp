@@ -3,11 +3,11 @@
 
 def test_nut_bu_bat_dau_roi_ket_thuc_mot_cu(client, token):
     client.post(f"/b/{token}/bu", data={"client_uid": "a"})
-    assert "Kết thúc" in client.get(f"/b/{token}").text
+    assert "Bú xong" in client.get(f"/b/{token}").text
 
     client.post(f"/b/{token}/bu", data={"client_uid": "b"})
     home = client.get(f"/b/{token}").text
-    assert "Kết thúc" not in home
+    assert "Bú xong" not in home
     assert "1 cữ" in home
 
 
@@ -22,9 +22,9 @@ def test_bam_hai_lan_cung_client_uid_chi_ghi_mot_ban(client, token):
 
 def test_nut_ngu_hoat_dong_nhu_dong_ho(client, token):
     client.post(f"/b/{token}/ngu", data={"client_uid": "s1"})
-    assert "Dậy rồi" in client.get(f"/b/{token}").text
+    assert "Bé dậy" in client.get(f"/b/{token}").text
     client.post(f"/b/{token}/ngu", data={"client_uid": "s2"})
-    assert "Dậy rồi" not in client.get(f"/b/{token}").text
+    assert "Bé dậy" not in client.get(f"/b/{token}").text
 
 
 def test_ghi_ta_roi_dem_vao_doi_chieu(client, token):
@@ -83,7 +83,9 @@ def test_sut_can_qua_nguong_hien_canh_bao_do(client, token):
     client.post(f"/b/{token}/tang-truong",
                 data={"weight_g": "2900", "client_uid": "g2"})
     page = client.get(f"/b/{token}/tang-truong").text
-    assert "🔴" in page
+    # Mức đỏ phải đọc được thành CHỮ, không chỉ là một chấm màu: ở chế độ ban
+    # đêm mọi thứ đều ngả đỏ, và người mù màu đỏ–lục không phân biệt được chấm.
+    assert "Đi khám" in page
     assert "chưa lấy lại cân nặng" in page.lower() or "sụt cân" in page.lower()
 
 

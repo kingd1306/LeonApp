@@ -1,82 +1,87 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, muc %}
 {% block title %}{{ vaccine.name_vi }} — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}/tiem-chung" class="text-sm underline muted text-slate-500">← Tiêm chủng</a>
-  <h1 class="text-xl font-semibold mt-3">{{ vaccine.name_vi }}</h1>
-  <p class="text-sm muted text-slate-500">
-    {{ vaccine.age_label }}{% if vaccine.name_tech %} · {{ vaccine.name_tech }}{% endif %}
-  </p>
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}/tiem-chung">{{ icon('back', 18) }} Tiêm chủng</a>
 </header>
+<div class="pagehead">
+  <h1>{{ vaccine.name_vi }}</h1>
+  <p class="meta">{{ vaccine.age_label }}{% if vaccine.name_tech %} · {{ vaccine.name_tech }}{% endif %}</p>
+</div>
 
-<section class="rounded-2xl border-2 {% if given_at %}border-calm-600{% else %}border-slate-300{% endif %} bg-white p-5 mb-4">
-  {% if given_at %}
-  <h2 class="font-semibold mb-1">✅ Đã tiêm {{ given_at.strftime('%d/%m/%Y') }}</h2>
-  <form method="post" action="/b/{{ baby.secret_token }}/tiem-chung/{{ vaccine.id }}/xoa" class="mt-3">
-    <button class="tap text-sm underline muted text-slate-500">Ghi nhầm, xóa bản ghi này</button>
+{% if given_at %}
+<div class="note note-ok">
+  <h2>{{ muc('green', 'Đã tiêm ' ~ given_at.strftime('%d/%m/%Y')) }}</h2>
+  <form method="post" action="/b/{{ baby.secret_token }}/tiem-chung/{{ vaccine.id }}/xoa"
+        style="margin-top:8px"
+        onsubmit="return confirm('Xóa bản ghi mũi {{ vaccine.name_vi }}?')">
+    <button class="btn-quiet">Ghi nhầm, xóa bản ghi này</button>
   </form>
-  {% else %}
-  <h2 class="font-semibold mb-3">Ghi lại mũi đã tiêm</h2>
-  <form method="post" action="/b/{{ baby.secret_token }}/tiem-chung/{{ vaccine.id }}" class="space-y-3">
-    <label class="block">
-      <span class="text-sm muted text-slate-500">Ngày tiêm</span>
-      <input type="date" name="given_at" required
-             max="{{ today_iso }}"
-             class="w-full rounded-2xl border border-slate-300 p-3 text-lg bg-transparent mt-1">
+</div>
+{% else %}
+<section class="block" style="border-top:0;padding-top:0">
+  <h2 class="label">Ghi lại mũi đã tiêm</h2>
+  <form method="post" action="/b/{{ baby.secret_token }}/tiem-chung/{{ vaccine.id }}">
+    <label class="field">
+      <span>Ngày tiêm</span>
+      <input class="input" type="date" name="given_at" required max="{{ today_iso }}">
     </label>
-    <label class="block">
-      <span class="text-sm muted text-slate-500">Nơi tiêm (không bắt buộc)</span>
-      <input type="text" name="place" maxlength="100" placeholder="Trạm y tế phường…"
-             class="w-full rounded-2xl border border-slate-300 p-3 text-lg bg-transparent mt-1">
+    <label class="field">
+      <span>Nơi tiêm (không bắt buộc)</span>
+      <input class="input" type="text" name="place" maxlength="100" placeholder="Trạm y tế phường…">
     </label>
-    <button class="tap btn-primary w-full rounded-2xl bg-calm-600 text-white font-semibold text-lg border border-calm-700 py-3">
-      Lưu
-    </button>
+    <button class="btn btn-primary">Lưu</button>
   </form>
-  {% endif %}
 </section>
+{% endif %}
 
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">Mũi này phòng bệnh gì</h2>
-  <ul class="leon-list text-[15px]">
+<section class="block">
+  <h2>Mũi này phòng bệnh gì</h2>
+  <ul class="leon-list" style="margin-top:10px">
     {% for b in vaccine.prevents %}<li>{{ b }}</li>{% endfor %}
   </ul>
-  <p class="text-[15px] leading-relaxed mt-3">{{ vaccine.spec_text }}</p>
+  <p>{{ vaccine.spec_text }}</p>
   {% if vaccine.free_tcmr %}
-  <p class="text-[15px] leading-relaxed mt-3">
-    <strong>Miễn phí</strong> trong Chương trình Tiêm chủng Mở rộng.
-  </p>
+  <p><strong>Miễn phí</strong> trong Chương trình Tiêm chủng Mở rộng.</p>
   {% endif %}
-  {% if vaccine.parent_note %}
-  <p class="text-[15px] leading-relaxed mt-3 muted text-slate-600">{{ vaccine.parent_note }}</p>
-  {% endif %}
+  {% if vaccine.parent_note %}<p class="muted">{{ vaccine.parent_note }}</p>{% endif %}
 </section>
 
 {% if diseases %}
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-1">Bệnh này ở Việt Nam</h2>
-  <p class="text-xs muted text-slate-500 mb-3">
-    Số ca <strong>được báo cáo</strong>, không phải số ca thật. Không so sánh
+<section class="block">
+  <h2>Bệnh này ở Việt Nam</h2>
+  <p class="hint" style="margin:8px 0 16px">
+    Số ca <strong>được báo cáo</strong>, không phải số ca thật. Đừng so sánh
     giữa các bệnh với nhau — mức độ báo cáo khác nhau theo bệnh và theo thời kỳ.
   </p>
   {% for d in diseases %}
-  <div class="{% if not loop.first %}mt-4 pt-4 border-t border-slate-200{% endif %}">
-    <h3 class="font-medium mb-2">{{ d.name_vi }}</h3>
-    <ul class="leon-list text-[15px]">
-      <li>Nhiều nhất: <strong>{{ '{:,}'.format(d.peak_cases).replace(',', '.') }} ca</strong> năm {{ d.peak_year }}</li>
-      <li>Ít nhất từng đạt: <strong>{{ '{:,}'.format(d.low_cases).replace(',', '.') }} ca</strong> năm {{ d.low_year }}</li>
-      <li>Gần nhất: <strong>{{ '{:,}'.format(d.latest_cases).replace(',', '.') }} ca</strong> năm {{ d.latest_year }}</li>
+  <div style="margin-bottom:22px">
+    <h3 style="margin-bottom:8px">{{ d.name_vi }}</h3>
+    <ul class="list">
+      <li><div class="row">
+        <div class="row-main">Nhiều nhất</div>
+        <div class="row-side"><span style="color:var(--ink);font-weight:500">{{ '{:,}'.format(d.peak_cases).replace(',', '.') }} ca</span><div class="fine">năm {{ d.peak_year }}</div></div>
+      </div></li>
+      <li><div class="row">
+        <div class="row-main">Ít nhất từng đạt</div>
+        <div class="row-side"><span style="color:var(--ink);font-weight:500">{{ '{:,}'.format(d.low_cases).replace(',', '.') }} ca</span><div class="fine">năm {{ d.low_year }}</div></div>
+      </div></li>
+      <li><div class="row">
+        <div class="row-main">Gần nhất</div>
+        <div class="row-side"><span style="color:var(--ink);font-weight:500">{{ '{:,}'.format(d.latest_cases).replace(',', '.') }} ca</span><div class="fine">năm {{ d.latest_year }}</div></div>
+      </div></li>
     </ul>
     {% if d.is_resurging %}
-    <p class="text-[15px] leading-relaxed mt-2 text-amber-900 bg-amber-50 rounded-xl p-3">
-      Bệnh này <strong>đang quay lại</strong>. Nó từng gần như biến mất, và nó
-      biến mất là nhờ tiêm chủng — không phải tự nhiên hết.
-    </p>
+    <div class="note note-watch" style="margin-top:12px">
+      <p>Bệnh này <strong>đang quay lại</strong>. Nó từng gần như biến mất, và
+         nó biến mất là nhờ tiêm chủng — không phải tự nhiên hết.</p>
+    </div>
     {% else %}
-    <p class="text-[15px] leading-relaxed mt-2 muted text-slate-600">
-      Bệnh này nay hiếm ở Việt Nam. Nó hiếm <strong>chính vì</strong> phần lớn
-      trẻ được tiêm, chứ không phải vì nó tự biến mất.
-    </p>
+    <p class="hint" style="margin-top:10px">Bệnh này nay hiếm ở Việt Nam. Nó hiếm
+      <strong>chính vì</strong> phần lớn trẻ được tiêm, chứ không phải vì nó tự
+      biến mất.</p>
     {% endif %}
   </div>
   {% endfor %}
@@ -84,75 +89,77 @@
 {% endif %}
 
 {% if coverage %}
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">Bao nhiêu trẻ Việt Nam được tiêm</h2>
-  <ul class="leon-list text-[15px]">
+<section class="block">
+  <h2>Bao nhiêu trẻ Việt Nam được tiêm</h2>
+  <ul class="list" style="margin-top:10px">
     {% for c in coverage %}
-    <li>{{ c.label_vi }}: <strong>{{ c.percent }}%</strong> (năm {{ c.year }})</li>
+    <li><div class="row">
+      <div class="row-main">{{ c.label_vi }}</div>
+      <div class="row-side"><span style="color:var(--ink);font-weight:500">{{ c.percent }}%</span><div class="fine">năm {{ c.year }}</div></div>
+    </div></li>
     {% endfor %}
   </ul>
   {% if vaccine.national_target %}
-  <p class="text-[15px] leading-relaxed mt-3 muted text-slate-600">
-    Mục tiêu quốc gia: {{ vaccine.national_target }}
-  </p>
+  <p class="hint" style="margin-top:12px">Mục tiêu quốc gia: {{ vaccine.national_target }}</p>
   {% endif %}
 </section>
 {% endif %}
 
 {% if hbv_mother %}
-<section class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 mb-4">
-  <h2 class="font-semibold mb-2">Nếu mẹ nhiễm viêm gan B</h2>
-  <p class="text-[15px] leading-relaxed">{{ hbv_mother.vaccine }}</p>
-  <p class="text-[15px] leading-relaxed mt-2">{{ hbv_mother.hbig.indication }}</p>
-  <p class="text-[15px] leading-relaxed mt-2"><strong>{{ hbv_mother.hbig.timing }}</strong></p>
-  <p class="text-xs muted text-slate-600 mt-3">
-    Hãy chắc chắn nhân viên y tế biết kết quả xét nghiệm viêm gan B của mẹ.
-    App không đưa liều — việc đó do bác sĩ quyết định.
-  </p>
-</section>
+<div class="note note-watch">
+  <h2>{{ muc('yellow', 'Nếu mẹ nhiễm viêm gan B') }}</h2>
+  <p>{{ hbv_mother.vaccine }}</p>
+  <p>{{ hbv_mother.hbig.indication }}</p>
+  <p><strong>{{ hbv_mother.hbig.timing }}</strong></p>
+  <p class="small">Hãy chắc chắn nhân viên y tế biết kết quả xét nghiệm viêm gan
+     B của mẹ. App không đưa liều thuốc — việc đó do bác sĩ quyết định.</p>
+</div>
 {% endif %}
 
 {% if bcg_reaction %}
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">Sau khi tiêm BCG sẽ diễn ra thế nào</h2>
-  <p class="text-[15px] leading-relaxed mb-3">{{ bcg_reaction.core_message }}</p>
-  <ul class="leon-list text-[15px]">
+<section class="block">
+  <h2>Sau khi tiêm BCG sẽ diễn ra thế nào</h2>
+  <p style="margin-top:8px">{{ bcg_reaction.core_message }}</p>
+  <ul class="list">
     {% for step in bcg_reaction.normal_timeline %}
-    <li><strong>{{ step.when }}:</strong> {{ step.what }}</li>
+    <li><div class="row">
+      <div class="row-side" style="width:7.5rem;text-align:left;color:var(--ink-2)">{{ step.when }}</div>
+      <div class="row-main">{{ step.what }}</div>
+    </div></li>
     {% endfor %}
   </ul>
 </section>
 {% endif %}
 
 {% if preterm %}
-<section class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 mb-4">
-  <h2 class="font-semibold mb-2">Bé sinh non</h2>
-  <p class="text-[15px] leading-relaxed">{{ preterm.key_message }}</p>
-  <p class="text-[15px] leading-relaxed mt-2">{{ preterm.age_basis }}</p>
-  <p class="text-xs muted text-slate-600 mt-3">
-    Việc hoãn hay không hoãn do nhân viên y tế quyết định khi khám sàng lọc.
-    Hãy mang theo giấy ra viện ghi tuổi thai và cân nặng lúc sinh.
-  </p>
-</section>
+<div class="note note-watch">
+  <h2>{{ muc('yellow', 'Bé sinh non') }}</h2>
+  <p>{{ preterm.key_message }}</p>
+  <p>{{ preterm.age_basis }}</p>
+  <p class="small">Việc hoãn hay không hoãn do nhân viên y tế quyết định khi khám
+     sàng lọc. Hãy mang theo giấy ra viện ghi tuổi thai và cân nặng lúc sinh.</p>
+</div>
 {% endif %}
 
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">Sau khi tiêm</h2>
-  <p class="text-[15px] leading-relaxed">{{ post.observation.quote }}</p>
-  <p class="text-[15px] leading-relaxed mt-3 font-medium">{{ post.green.label }}</p>
-  <ul class="leon-list text-[15px]">
+<section class="block">
+  <h2>Sau khi tiêm</h2>
+  <p style="margin-top:8px">{{ post.observation.quote }}</p>
+  <p style="font-weight:500;margin-top:14px">{{ post.green.label }}</p>
+  <ul class="leon-list">
     {% for s in post.green.signs %}<li>{{ s }}</li>{% endfor %}
   </ul>
-  <p class="text-[15px] leading-relaxed mt-3 text-red-800">
-    🔴 Nhưng bé <strong>dưới 1 tháng tuổi</strong> sốt từ <strong>38°C</strong> vẫn là
-    cấp cứu, kể cả khi vừa tiêm. Đừng cho rằng đó chắc chắn là phản ứng vắc-xin —
-    chỉ bác sĩ mới loại trừ được nhiễm trùng.
-  </p>
 </section>
 
-<details class="mb-4">
-  <summary class="text-xs muted text-slate-500 cursor-pointer">Nguồn</summary>
-  <div class="text-xs muted text-slate-500 mt-2 leading-relaxed space-y-2">
+<div class="note note-alert" role="alert">
+  <h2>{{ muc('red', 'Vẫn là cấp cứu') }}</h2>
+  <p>Bé <strong>dưới 1 tháng tuổi</strong> sốt từ <strong>38°C</strong> là cấp
+     cứu, kể cả khi vừa tiêm. Đừng cho rằng đó chắc chắn là phản ứng vắc-xin —
+     chỉ bác sĩ mới loại trừ được nhiễm trùng.</p>
+</div>
+
+<details style="margin-top:18px">
+  <summary>Nguồn</summary>
+  <div class="fine stack">
     <p><strong>Lịch tiêm:</strong> {{ legal.source_schedule }}</p>
     <p><strong>Căn cứ pháp lý:</strong> {{ legal.source_legal_basis }}</p>
     {% if diseases %}<p><strong>Số ca mắc:</strong> {{ sources.cases.name }} — {{ sources.cases.license }}</p>{% endif %}
@@ -160,8 +167,8 @@
   </div>
 </details>
 
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
-  App ghi lại mũi đã tiêm, không chọn vắc-xin hộ bạn. Lịch cụ thể cho bé do
-  trạm y tế hoặc cơ sở tiêm chủng nơi bạn đăng ký quyết định.
+<footer class="foot">
+  <p>App ghi lại mũi đã tiêm, không chọn vắc-xin hộ bạn. Lịch cụ thể cho bé do
+     trạm y tế hoặc cơ sở tiêm chủng nơi bạn đăng ký quyết định.</p>
 </footer>
 {% endblock %}

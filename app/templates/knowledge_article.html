@@ -1,48 +1,55 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, muc %}
 {% block title %}{{ article.title }} — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}/kien-thuc" class="text-sm underline muted text-slate-500">← Kiến thức</a>
-  <p class="text-xs muted text-slate-500 mt-3 tracking-wide">{{ article.group|upper }}</p>
-  <h1 class="text-xl font-semibold">{{ article.title }}</h1>
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}/kien-thuc">{{ icon('back', 18) }} Kiến thức</a>
 </header>
+<div class="pagehead">
+  <p class="meta">{{ article.group }}</p>
+  <h1 style="margin-top:4px">{{ article.title }}</h1>
+</div>
 
 {% for section in article.sections %}
+
 {% if loop.first %}
-<section class="rounded-2xl border-2 border-calm-600 bg-white p-5 mb-4">
-  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
-  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
+{# Câu trả lời ngắn đứng riêng, in đậm hơn phần còn lại: phần lớn người đọc
+   chỉ cần đến đây là đủ và đóng app đi ngủ tiếp. #}
+<section style="border-left:3px solid var(--brand);padding:2px 0 2px 18px;margin-bottom:26px">
+  <h2 class="label" style="margin-bottom:6px">{{ section.heading }}</h2>
+  <div class="read leon-prose" style="font-size:19px">{{ section.html|safe }}</div>
 </section>
+
 {% elif section.heading == 'Khi nào cần đi khám' %}
-<section class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 mb-4">
-  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
-  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
-</section>
+<div class="note note-watch">
+  <h2>{{ muc('yellow', section.heading) }}</h2>
+  <div class="read leon-prose">{{ section.html|safe }}</div>
+</div>
+
 {% else %}
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">{{ section.heading }}</h2>
-  <div class="leon-prose text-[15px]">{{ section.html|safe }}</div>
+<section class="block">
+  <h2 style="margin-bottom:10px">{{ section.heading }}</h2>
+  <div class="read leon-prose">{{ section.html|safe }}</div>
 </section>
 {% endif %}
+
 {% endfor %}
 
-<details class="mb-4">
-  <summary class="text-xs muted text-slate-500 cursor-pointer">Nguồn</summary>
-  <ul class="leon-list mt-2 text-xs muted text-slate-500">
+<details style="margin-top:22px">
+  <summary>Nguồn</summary>
+  <ul class="leon-list fine">
     {% for s in article.sources %}
-    <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer" class="underline">{{ s.label }}</a></li>
+    <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }}</a></li>
     {% endfor %}
   </ul>
 </details>
 
-{% if not article.is_reviewed %}
-<p class="text-xs muted text-slate-500 leading-relaxed mb-4">
-  Bài này viết từ các nguồn nêu trên và chưa qua rà soát của nhân viên y tế.
-  Đây là thông tin tham khảo, không phải lời khuyên y tế cho riêng bé nhà bạn.
-</p>
-{% endif %}
-
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
-  Nếu bạn thấy bé có dấu hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.
+<footer class="foot">
+  {% if not article.is_reviewed %}
+  <p>Bài này viết từ các nguồn nêu trên và chưa qua rà soát của nhân viên y tế.
+     Đây là thông tin tham khảo, không phải lời khuyên y tế cho riêng bé nhà bạn.</p>
+  {% endif %}
+  <p>Nếu bạn thấy bé có dấu hiệu bất thường, hãy đi khám — đừng chờ app xác nhận.</p>
 </footer>
 {% endblock %}

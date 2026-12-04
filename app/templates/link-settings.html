@@ -1,29 +1,32 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Đường link — Leon App{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Quay lại</a>
-  <h1 class="text-xl font-semibold mt-3">Quản lý đường link</h1>
-</header>
 
-<div class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-medium mb-2 text-sm">Link hiện tại</h2>
-  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 break-all font-mono text-xs select-all">
-    {{ request.base_url }}b/{{ baby.secret_token }}
-  </div>
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
+</header>
+<div class="pagehead">
+  <h1>Quản lý đường link</h1>
 </div>
 
-<form method="post" action="/b/{{ baby.secret_token }}/doi-ma"
-      onsubmit="return confirm('Đổi mã sẽ làm link cũ ngừng hoạt động. Ai đang dùng link cũ sẽ mất quyền xem. Tiếp tục?')"
-      class="card bg-white border border-rose-300 rounded-2xl p-5">
-  <h2 class="font-medium mb-2 text-sm">Đổi mã</h2>
-  <p class="text-sm leading-relaxed mb-4 muted text-slate-600">
-    Dùng khi bạn lỡ gửi link nhầm chỗ. Link cũ sẽ ngừng hoạt động ngay,
-    và bạn phải gửi link mới cho vợ/chồng.
-  </p>
-  <button type="submit" class="tap w-full rounded-xl border border-rose-400 text-rose-700 font-medium">
-    Tạo mã mới
-  </button>
-</form>
-<div class="h-10"></div>
+<section class="block" style="border-top:0;padding-top:0">
+  <h2 class="label">Link hiện tại</h2>
+  <div class="code">{{ request.base_url }}b/{{ baby.secret_token }}</div>
+</section>
+
+<section class="block">
+  <h2 class="label">Đổi mã</h2>
+  <p>Dùng khi bạn lỡ gửi link nhầm chỗ. Link cũ ngừng hoạt động ngay lập tức,
+     và bạn phải gửi link mới cho vợ hoặc chồng — ai chưa nhận link mới sẽ
+     không mở được hồ sơ nữa.</p>
+  <form method="post" action="/b/{{ baby.secret_token }}/doi-ma" style="margin-top:16px"
+        onsubmit="return confirm('Đổi mã sẽ làm link cũ ngừng hoạt động. Ai đang dùng link cũ sẽ mất quyền xem. Tiếp tục?')">
+    <button type="submit" class="btn btn-danger">Tạo mã mới</button>
+  </form>
+</section>
+
+<footer class="foot">
+  <p>Dữ liệu của bé không bị ảnh hưởng khi đổi mã — chỉ đường vào là đổi.</p>
+</footer>
 {% endblock %}

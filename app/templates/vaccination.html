@@ -1,107 +1,130 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, muc %}
 {% block title %}Tiêm chủng — {{ baby.name }}{% endblock %}
 {% block body %}
-<header class="pt-8 pb-4">
-  <a href="/b/{{ baby.secret_token }}" class="text-sm underline muted text-slate-500">← Về trang chính</a>
-  <h1 class="text-xl font-semibold mt-3">Tiêm chủng</h1>
-  <p class="text-sm muted text-slate-500">{{ baby.name }} · {{ age.label_vi() }}</p>
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
 </header>
+<div class="pagehead">
+  <h1>Tiêm chủng</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
 
 {% if plan.overdue %}
-<section class="rounded-2xl border-2 border-red-500 bg-red-50 p-5 mb-4" role="alert">
-  <h2 class="font-semibold text-red-800 mb-2">
-    {{ plan.overdue|length }} mũi nên tiêm sớm
-  </h2>
-  <ul class="leon-list text-[15px] text-red-900">
+<div class="note note-alert" role="alert">
+  <h2>{{ muc('red', plan.overdue|length ~ ' mũi nên tiêm sớm') }}</h2>
+  <ul class="leon-list">
     {% for d in plan.overdue %}
-    <li>
-      <a href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}" class="underline font-medium">{{ d.vaccine.name_vi }}</a>
+    <li><a href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}">{{ d.vaccine.name_vi }}</a>
       — lịch là {{ d.vaccine.age_label|lower }}.
-      {% if d.vaccine.if_missed %}{{ d.vaccine.if_missed }}{% endif %}
-    </li>
+      {%- if d.vaccine.if_missed %} {{ d.vaccine.if_missed }}{% endif %}</li>
     {% endfor %}
   </ul>
-  <p class="text-xs text-red-900 mt-3 leading-relaxed">
-    Lỡ lịch <strong>không có nghĩa là bỏ</strong>. Hãy mang sổ tiêm chủng tới
-    trạm y tế hoặc cơ sở tiêm chủng để được xếp lịch tiêm bù.
+  <p class="small" style="margin-top:12px">
+    Lỡ lịch <strong>không có nghĩa là bỏ</strong>. Mang sổ tiêm chủng tới trạm
+    y tế hoặc cơ sở tiêm chủng để được xếp lịch tiêm bù.
   </p>
-</section>
+</div>
 {% endif %}
 
 {% if plan.due %}
-<section class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 mb-4">
-  <h2 class="font-semibold mb-2">{{ plan.due|length }} mũi đang tới hạn</h2>
-  <ul class="leon-list text-[15px]">
+<div class="note note-watch">
+  <h2>{{ muc('yellow', plan.due|length ~ ' mũi đang tới hạn') }}</h2>
+  <ul class="leon-list">
     {% for d in plan.due %}
-    <li><a href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}" class="underline font-medium">{{ d.vaccine.name_vi }}</a> — {{ d.vaccine.age_label|lower }}</li>
+    <li><a href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}">{{ d.vaccine.name_vi }}</a>
+      — {{ d.vaccine.age_label|lower }}</li>
     {% endfor %}
   </ul>
-</section>
+</div>
 {% endif %}
 
 {% if not plan.needs_attention and plan.done %}
-<section class="rounded-2xl border-2 border-calm-600 bg-white p-5 mb-4">
-  <h2 class="font-semibold mb-1">Bé đang theo đúng lịch</h2>
-  <p class="text-[15px] muted text-slate-600">
-    Đã ghi {{ plan.done|length }} mũi.
-    {% if plan.next_up %}Mũi tiếp theo: <strong>{{ plan.next_up.vaccine.name_vi }}</strong>, {{ plan.next_up.vaccine.age_label|lower }}{% if plan.next_up.days_until %} — còn {{ plan.next_up.days_until }} ngày{% endif %}.{% endif %}
-  </p>
-</section>
+<div class="note note-ok">
+  <h2>{{ muc('green', 'Bé đang theo đúng lịch') }}</h2>
+  <p>Đã ghi {{ plan.done|length }} mũi.
+    {% if plan.next_up %}Mũi tiếp theo là <strong>{{ plan.next_up.vaccine.name_vi }}</strong>,
+    {{ plan.next_up.vaccine.age_label|lower }}{% if plan.next_up.days_until %}, còn
+    {{ plan.next_up.days_until }} ngày{% endif %}.{% endif %}</p>
+</div>
 {% endif %}
 
-<h2 class="text-sm font-semibold tracking-wide muted text-slate-500 mb-2">TOÀN BỘ LỊCH 0–24 THÁNG</h2>
-<ul class="space-y-2 mb-5">
-  {% for d in plan.doses|sort(attribute='vaccine.age_days_from') %}
-  <li>
-    <a href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}"
-       class="card tap flex items-start gap-3 bg-white border rounded-2xl p-4
-              {% if d.status == 'overdue' %}border-red-400{% elif d.status == 'due' %}border-amber-400{% else %}border-slate-200{% endif %}">
-      <span class="text-lg leading-none mt-0.5">
-        {%- if d.status == 'done' %}✅{% elif d.status == 'overdue' %}🔴{% elif d.status == 'due' %}🟡{% else %}⬜{% endif -%}
-      </span>
-      <span class="min-w-0">
-        <span class="font-medium block">{{ d.vaccine.name_vi }}</span>
-        <span class="text-xs muted text-slate-500 block">
-          {{ d.vaccine.age_label }}
-          {%- if d.vaccine.free_tcmr %} · miễn phí trong Tiêm chủng Mở rộng{% endif -%}
+{#
+  Gom theo mốc tuổi. Bản cũ xổ thẳng 20 dòng, dòng nào cũng lặp lại "2 tháng
+  tuổi · miễn phí trong Tiêm chủng Mở rộng" — đọc xong không nhớ được một
+  buổi tiêm gồm mấy mũi, mà đó mới là thứ bố mẹ cần biết trước khi tới trạm.
+#}
+<section class="block">
+  <h2 class="label">Toàn bộ lịch 0–24 tháng</h2>
+  {#
+    Gom theo SỐ NGÀY, không theo nhãn. Jinja groupby tự sắp xếp theo thứ mình
+    gom, nên gom theo nhãn là sắp theo bảng chữ cái: "12 tháng tuổi" đứng
+    trước "2 tháng tuổi", còn "Trong 24 giờ đầu sau sinh" — mũi gấp nhất
+    trong cả bảng — rơi xuống tận cuối trang.
+  #}
+  {% for ngay, mui in plan.doses|groupby('vaccine.age_days_from') %}
+  <h3 style="font-size:14px;font-weight:500;color:var(--ink-2);margin:22px 0 2px">
+    {{ mui[0].vaccine.age_label }}{% if mui|length > 1 %} — {{ mui|length }} mũi{% endif %}
+  </h3>
+  <ul class="list">
+    {% for d in mui %}
+    <li>
+      <a class="row" href="/b/{{ baby.secret_token }}/tiem-chung/{{ d.vaccine.id }}">
+        <span class="row-main">
+          <span class="row-title">{{ d.vaccine.name_vi }}</span>
+          <span class="meta" style="display:block">
+            {%- if d.vaccine.age_label != mui[0].vaccine.age_label -%}
+              {{ d.vaccine.age_label }}{% if d.vaccine.free_tcmr %} · {% endif %}
+            {%- endif -%}
+            {%- if d.vaccine.free_tcmr %}Miễn phí trong Tiêm chủng Mở rộng{% endif -%}
+          </span>
+          <span style="display:block;margin-top:5px">
+            {%- if d.status == 'done' -%}
+              {{ muc('green', 'Đã tiêm ' ~ d.given_at.strftime('%d/%m/%Y') ~ (', ' ~ d.place if d.place else '')) }}
+            {%- elif d.status == 'overdue' -%}
+              {{ muc('red', 'Quá hạn') }}
+            {%- elif d.status == 'due' -%}
+              {{ muc('yellow', 'Tới hạn') }}
+            {%- elif d.blocked_by -%}
+              {{ muc('none', 'Chờ mũi trước trong cùng đợt') }}
+            {%- elif d.days_until -%}
+              {{ muc('none', 'Còn ' ~ d.days_until ~ ' ngày') }}
+            {%- else -%}
+              {{ muc('none', 'Chưa tới lịch') }}
+            {%- endif -%}
+          </span>
         </span>
-        {% if d.status == 'done' %}
-        <span class="text-xs text-slate-600 block mt-1">Đã tiêm {{ d.given_at.strftime('%d/%m/%Y') }}{% if d.place %} · {{ d.place }}{% endif %}</span>
-        {% elif d.blocked_by %}
-        <span class="text-xs muted text-slate-500 block mt-1">Chờ mũi trước trong cùng đợt</span>
-        {% elif d.status == 'upcoming' and d.days_until %}
-        <span class="text-xs muted text-slate-500 block mt-1">Còn {{ d.days_until }} ngày</span>
-        {% endif %}
-      </span>
-    </a>
-  </li>
+        {{ icon('chevron', 18) }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
   {% endfor %}
-</ul>
-
-<section class="card bg-white border border-slate-200 rounded-2xl p-5 mb-4">
-  <h2 class="font-semibold mb-2">App không chọn vắc-xin hộ bạn</h2>
-  <p class="text-[15px] leading-relaxed muted text-slate-600">
-    App hiện lịch, ghi lại mũi đã tiêm và nhắc mũi tới hạn. Việc chọn loại nào,
-    có hoãn hay không là quyết định của bác sĩ sau khi khám sàng lọc cho bé.
-    Toàn bộ {{ plan.doses|length }} mũi ở đây đều <strong>miễn phí</strong> trong
-    Chương trình Tiêm chủng Mở rộng.
-  </p>
 </section>
 
-<details class="mb-4">
-  <summary class="text-xs muted text-slate-500 cursor-pointer">Nguồn và hiệu lực pháp lý</summary>
-  <div class="text-xs muted text-slate-500 mt-2 leading-relaxed space-y-2">
+<section class="block">
+  <h2>App không chọn vắc-xin hộ bạn</h2>
+  <p style="margin-top:8px">App hiện lịch, ghi lại mũi đã tiêm và nhắc mũi tới
+    hạn. Chọn loại nào, có hoãn hay không là quyết định của bác sĩ sau khi khám
+    sàng lọc cho bé. Toàn bộ {{ plan.doses|length }} mũi ở đây đều
+    <strong>miễn phí</strong> trong Chương trình Tiêm chủng Mở rộng.</p>
+</section>
+
+<details style="margin-top:18px">
+  <summary>Nguồn và hiệu lực pháp lý</summary>
+  <div class="fine stack">
     <p><strong>Bảng lịch:</strong> {{ legal.source_schedule }}</p>
     <p><strong>Căn cứ pháp lý hiện hành:</strong> {{ legal.source_legal_basis }}</p>
-    <p>⚠️ {{ legal.problem }}</p>
-    <p>Dữ liệu kiểm lần cuối: {{ fetched_at }}. Lịch cụ thể cho bé do trạm y tế
-      hoặc cơ sở tiêm chủng nơi bạn đăng ký quyết định — đó là nguồn chính xác nhất.</p>
+    <p>{{ legal.problem }}</p>
+    <p>Dữ liệu kiểm lần cuối {{ fetched_at }}. Lịch cụ thể cho bé do trạm y tế
+       hoặc cơ sở tiêm chủng nơi bạn đăng ký quyết định — đó là nguồn chính xác nhất.</p>
   </div>
 </details>
 
-<footer class="mt-auto py-6 text-xs muted text-slate-500 leading-relaxed">
-  Sau tiêm, theo dõi bé tại điểm tiêm ít nhất 30 phút và tại nhà ít nhất 24 giờ.
-  Bé dưới 1 tháng sốt từ 38°C sau tiêm vẫn là <strong>cấp cứu</strong> — đừng cho
-  rằng đó chắc chắn là phản ứng vắc-xin.
+<footer class="foot">
+  <p>Sau tiêm, theo dõi bé tại điểm tiêm ít nhất 30 phút và tại nhà ít nhất 24 giờ.</p>
+  <p>Bé dưới 1 tháng sốt từ 38°C sau tiêm vẫn là <strong>cấp cứu</strong> — đừng
+     cho rằng đó chắc chắn là phản ứng vắc-xin.</p>
 </footer>
 {% endblock %}
