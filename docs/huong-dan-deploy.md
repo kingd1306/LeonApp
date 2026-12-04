@@ -38,63 +38,37 @@ Từ đây về sau chỉ cần `git push` như bình thường.
 
 ---
 
-## Bước 2 — Tạo database trên Neon
+## Bước 2 và 3 — Database trên Neon ✅ ĐÃ XONG
 
-**2.1.** Đăng ký ở https://neon.com — đăng nhập bằng GitHub cho nhanh.
+Làm ngày 04/12/2026 bằng Neon CLI thay vì làm tay trên web.
 
-**2.2.** Tạo project mới:
+- Project `lucky-pond-87248946`, nhánh `production`, **region Singapore**
+- 8 bảng đã tạo
+- `neon deploy` đã ghi 5 biến vào `.env.local` — file này **bị git chặn**,
+  không bao giờ lên GitHub
+- `app/config.py` nay đọc cả `.env` và `.env.local`, `.env.local` thắng khi
+  trùng khóa. Biến môi trường thật vẫn thắng cả hai — đó là lý do test
+  không bị kéo sang database thật, và là lý do Vercel chỉ cần đặt biến
+  trong Environment Variables.
 
-- Project name: `leon-app`
-- Postgres version: để mặc định
-- **Region: chọn `Asia Pacific (Singapore)`** — gần Việt Nam nhất, mỗi
-  truy vấn nhanh hơn vài trăm mili giây so với region ở Mỹ.
+Đã kiểm thật: chạy app cục bộ trỏ vào Neon, tạo hồ sơ, ghi bú/tã/cân nặng/
+mũi tiêm, **tắt server bật lại** — dữ liệu còn nguyên. Dữ liệu thử đã xóa
+sạch sau khi kiểm.
 
-**2.3.** Sau khi tạo xong, Neon hiện ô **Connection string**. Copy nó. Nó
-trông như:
+### Hai chuỗi kết nối, dùng khác nhau
 
-```
-postgresql://leon_owner:npg_XXXXXXXX@ep-xxx-xxx.ap-southeast-1.aws.neon.tech/leon?sslmode=require
-```
+Neon đưa `DATABASE_URL` (qua pooler) và `DATABASE_URL_UNPOOLED` (trực tiếp).
 
-- Nếu có lựa chọn **Pooled connection** thì chọn cái đó — nó hợp với
-  serverless hơn.
-- ⚠️ Chuỗi này **là mật khẩu**. Đừng dán vào chat, đừng commit vào git.
+- **Ứng dụng** dùng chuỗi pooled — đúng cho môi trường serverless.
+- **Tạo và đổi cấu trúc bảng** dùng chuỗi trực tiếp. PgBouncer ở chế độ
+  transaction không giữ được trạng thái mà DDL dài cần, và lỗi kiểu đó
+  hiện ra rất khó hiểu. `tools/tao_bang.py` tự chọn đúng chuỗi.
 
----
-
-## Bước 3 — Tạo bảng trong database
-
-Chạy **một lần**, trên máy bạn, trỏ vào Neon:
+### Nếu cần lấy lại biến
 
 ```bash
-cd "/Users/khiem/Leon App"
-DATABASE_URL='<dán chuỗi ở bước 2.3 vào đây>' .venv/bin/python -I tools/tao_bang.py
+neon env pull        # ghi lại .env.local
 ```
-
-Giữ nguyên dấu nháy đơn quanh chuỗi — trong đó có ký tự `?` và `&` mà shell
-sẽ hiểu nhầm nếu không có nháy.
-
-**Kết quả mong đợi:**
-
-```
-Đã tạo 8 bảng:
-  - baby
-  - caregiver
-  - diaper_record
-  - feeding_record
-  - growth_record
-  - qa_session
-  - sleep_record
-  - vaccination_record
-
-Xong. Giờ deploy được rồi.
-```
-
-**Nếu lỗi `ModuleNotFoundError: No module named 'psycopg'`** → chạy
-`.venv/bin/pip install -r requirements.txt` rồi thử lại.
-
-**Nếu lỗi `connection refused` hoặc timeout** → kiểm lại đã copy đủ chuỗi
-chưa (nó dài, dễ copy thiếu đuôi `?sslmode=require`).
 
 ---
 
@@ -111,11 +85,16 @@ chưa (nó dài, dễ copy thiếu đuôi `?sslmode=require`).
   repo đã khai báo đủ.
 - Mở mục **Environment Variables**, thêm:
 
-  | Name | Value |
+  | Name | Lấy ở đâu |
   |---|---|
-  | `DATABASE_URL` | chuỗi ở bước 2.3 |
+  | `DATABASE_URL` | dòng `DATABASE_URL` trong `.env.local` |
 
   Tick cho cả ba môi trường (Production, Preview, Development).
+
+  ⚠️ **Bước này bắt buộc làm tay.** `.env.local` không được đẩy lên GitHub,
+  nên Vercel không có đường nào tự thấy nó. Mở file bằng trình soạn thảo,
+  copy đúng dòng `DATABASE_URL` — **đừng copy `DATABASE_URL_UNPOOLED`**,
+  chuỗi đó không đi qua pooler và sẽ cạn giới hạn kết nối của Neon.
 
 **4.4.** Bấm **Deploy**. Chờ 1–3 phút.
 
