@@ -17,12 +17,12 @@
 </div>
 
 <div class="picks">
-  {% for key, name, sub in [
-    ('bu',    'Bú',         'Giờ bắt đầu và kết thúc'),
-    ('ngu',   'Ngủ',        'Giấc ngày và giấc đêm'),
-    ('ta',    'Tã',         'Loại, màu phân, độ đặc'),
-    ('tummy', 'Tummy time', 'Nằm sấp khi bé thức')] %}
-  <a class="pick {% if running.get(key) %}running{% endif %}"
+  {% for key, name, sub, tint in [
+    ('bu',    'Bú',         'Giờ bắt đầu và kết thúc', 'pick-1'),
+    ('ngu',   'Ngủ',        'Giấc ngày và giấc đêm',   'pick-2'),
+    ('ta',    'Tã',         'Loại, màu phân, độ đặc',  'pick-3'),
+    ('tummy', 'Tummy time', 'Nằm sấp khi bé thức',     'pick-4')] %}
+  <a class="pick {{ tint }} {% if running.get(key) %}running{% endif %}"
      href="/b/{{ baby.secret_token }}/nhat-ky/{{ key }}">
     {{ icon(key, 22) }}
     <span class="pick-name">{{ name }}</span>
@@ -30,9 +30,9 @@
       {{ running[key].started_at|gio(tzname) }}{% else %}{{ sub }}{% endif %}</span>
   </a>
   {% endfor %}
-  <a class="pick" href="/b/{{ baby.secret_token }}/lich-sinh-hoat"
+  <a class="pick pick-1" href="/b/{{ baby.secret_token }}/lich-sinh-hoat"
      style="grid-column:1 / -1">
-    {{ icon('ngay', 22) }}
+    {{ icon('lich', 22) }}
     <span class="pick-name">Lịch sinh hoạt</span>
     <span class="pick-sub">Nhịp Bú → Thức → Ngủ gợi ý cho {{ age.days }} ngày tuổi</span>
   </a>

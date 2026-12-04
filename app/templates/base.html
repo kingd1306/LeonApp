@@ -11,7 +11,7 @@
   và một dòng Referer rò rỉ là mất cả hồ sơ của bé.
 #}
 <meta name="referrer" content="same-origin">
-<meta name="theme-color" content="#ECEEF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6F6FA" media="(prefers-color-scheme: light)">
 <title>{% block title %}Leon App{% endblock %}</title>
 
 {#
@@ -37,38 +37,50 @@
 
 <style>
 /* ══════════════════════════════════════════════════════════════════
-   Leon App — hệ thống giao diện
+   Leon App — hệ thống giao diện, phong cách tối giản hiện đại
 
-   Một quy tắc chi phối tất cả: MỌI màu đều đi qua biến. Không có màu nào
-   viết thẳng vào component. Nhờ vậy chế độ ban đêm chỉ cần định nghĩa lại
-   các biến ở một chỗ, và không có khối nào sót lại sáng trưng — đó chính
-   là lỗi của bản cũ, nơi hộp cảnh báo đỏ vẫn chói trong đêm vì nó dùng
-   màu nền riêng mà chế độ đêm không với tới.
+   Nền sáng, nhiều khoảng trắng, chữ to, bo góc mềm, màu tiết chế.
+
+   Một ràng buộc chi phối toàn bộ bảng màu: xanh lá, hổ phách và đỏ
+   KHÔNG được dùng để trang trí. Trong app này ba màu đó đã mang nghĩa
+   y tế — bình thường, cần để ý, đi khám. Thẻ nào tô màu cho đẹp mà
+   trúng một trong ba họ ấy là thẻ nói dối. Vì vậy mọi màu trang trí
+   đều lấy từ họ lạnh: tím nhạt, xanh lam, xám sương.
+
+   Và mọi màu đều đi qua biến. Chế độ ban đêm chỉ định nghĩa lại các
+   biến ở một chỗ, không có khối nào sót lại sáng trưng.
    ══════════════════════════════════════════════════════════════════ */
 
 :root {
-  --paper:    #ECEEF0;   /* nền trang — xám phấn hơi lạnh */
+  --paper:    #F6F6FA;   /* nền trang — trắng ngả tím rất nhạt */
   --surface:  #FFFFFF;
-  --sunken:   #E0E5E8;
-  --ink:      #12303C;   /* xanh dầu rất sẫm, không phải đen xám */
-  --ink-2:    #4C6571;
-  --ink-3:    #7C929C;
-  --rule:     #CED8DD;
-  --rule-2:   #DFE5E8;
-  --brand:    #0F4C5C;
+  --sunken:   #EFEFF6;
+  --ink:      #191A2E;   /* gần đen, ám tím, không phải xám */
+  --ink-2:    #5B5C78;
+  --ink-3:    #9293AC;
+  --rule:     #E6E6F0;
+  --rule-2:   #EFEFF5;
+  --brand:    #5B50C8;   /* tím chàm, phẳng, không chuyển sắc */
+  --brand-2:  #EDEBFB;   /* nền nhạt cùng họ */
   --on-brand: #FFFFFF;
 
-  /* Ba mức của app. Xanh lá / hổ phách / đỏ KHÔNG được dùng cho việc gì
-     khác — thương hiệu là xanh dầu, nên màu trạng thái không bao giờ phải
-     tranh nghĩa với màu trang trí. */
-  --ok:       #1C6B4A;  --ok-bg:    #E2EFE8;  --ok-line:    #76B295;
-  --watch:    #8A5512;  --watch-bg: #F6EAD6;  --watch-line: #D4A258;
-  --alert:    #A32017;  --alert-bg: #F8E3E0;  --alert-line: #D97A70;
+  /* Màu trang trí — chỉ họ lạnh, không chạm vào ba màu trạng thái */
+  --tint-1:   #EDEBFB;   /* tím nhạt */
+  --tint-2:   #E6EEFB;   /* xanh lam nhạt */
+  --tint-3:   #EAF0F2;   /* xám sương */
+  --tint-4:   #F0ECF8;   /* tím khói */
 
-  --radius:   14px;
-  --radius-s: 10px;
-  --shadow:   none;
-  --col:      33rem;
+  /* Ba mức của app. Chỉ ba chỗ này được dùng xanh lá / hổ phách / đỏ. */
+  --ok:       #1C6B4A;  --ok-bg:    #E6F2EC;  --ok-line:    #7FB89C;
+  --watch:    #8A5512;  --watch-bg: #F8EEDC;  --watch-line: #D8A862;
+  --alert:    #A32017;  --alert-bg: #FAE7E4;  --alert-line: #DD857B;
+
+  --radius:   18px;      /* bo góc mềm nhưng không thành bong bóng */
+  --radius-s: 14px;
+  --radius-pill: 999px;
+  --shadow:   0 1px 2px rgba(25,26,46,.04), 0 8px 24px rgba(25,26,46,.05);
+  --shadow-s: 0 1px 2px rgba(25,26,46,.05);
+  --col:      34rem;
 }
 
 html.night {
@@ -77,19 +89,28 @@ html.night {
      mọi thứ đều ngả đỏ, nên MÀU KHÔNG CÒN PHÂN BIỆT ĐƯỢC BA MỨC. Đó là lý
      do mọi dấu trạng thái trong app đều kèm hình và chữ. */
   --paper:    #070404;
-  --surface:  #110A08;
+  --surface:  #120A08;
   --sunken:   #1B0F0B;
   --ink:      #D9704F;
   --ink-2:    #A2553C;
   --ink-3:    #7A3F2D;
-  --rule:     #3A1C13;
+  --rule:     #391B13;
   --rule-2:   #2A1410;
-  --brand:    #2E120B;
+  --brand:    #30130C;
+  --brand-2:  #1B0F0B;
   --on-brand: #F3916F;
+
+  --tint-1:   #1B0F0B;
+  --tint-2:   #180D0A;
+  --tint-3:   #150C09;
+  --tint-4:   #1B0F0B;
 
   --ok:       #B4674A;  --ok-bg:    #160C09;  --ok-line:    #5E2E20;
   --watch:    #E09255;  --watch-bg: #221109;  --watch-line: #7A4421;
   --alert:    #FF7B57;  --alert-bg: #2C0E07;  --alert-line: #8E2E1C;
+
+  --shadow:   none;
+  --shadow-s: none;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -107,8 +128,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Cột nội dung. 33rem ở cỡ chữ này cho khoảng 70 ký tự mỗi dòng — ngưỡng
-   mà mắt còn tìm được đầu dòng tiếp theo mà không phải dò. */
 .wrap {
   width: 100%;
   max-width: var(--col);
@@ -116,29 +135,27 @@ body {
   padding-inline: 20px;
 }
 
-/* Màn hình rộng: cột nội dung không trôi lơ lửng giữa khoảng trống mà
-   được hai đường kẻ mảnh giữ lại, như một trang giấy đặt trên bàn. */
-@media (min-width: 60rem) {
+@media (min-width: 62rem) {
   .wrap {
-    border-inline: 1px solid var(--rule-2);
-    padding-inline: 40px;
-    max-width: calc(var(--col) + 40px);
+    padding-inline: 36px;
+    max-width: calc(var(--col) + 36px);
     min-height: 100vh;
+    background: var(--paper);
   }
 }
 
 /* ── Chữ ───────────────────────────────────────────────────────── */
 
-h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; letter-spacing: -0.012em; }
-h1 { font-size: 26px; }
-h2 { font-size: 21px; }
-h3 { font-size: 17px; }
-p  { margin: 0 0 0.8em; }
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.2; letter-spacing: -0.022em; }
+h1 { font-size: 31px; }
+h2 { font-size: 23px; }
+h3 { font-size: 18px; font-weight: 600; }
+p  { margin: 0 0 0.85em; }
 p:last-child { margin-bottom: 0; }
 
 .lead      { font-size: 19px; line-height: 1.5; }
 .small     { font-size: 15px; }
-.meta      { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.meta      { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 .muted     { color: var(--ink-2); }
 .fine      { font-size: 13.5px; color: var(--ink-3); line-height: 1.6; }
 .nowrap    { white-space: nowrap; }
@@ -146,21 +163,19 @@ p:last-child { margin-bottom: 0; }
 /* Nhãn mục. Chữ thường, không giãn chữ, không viết hoa toàn bộ: tiếng Việt
    viết hoa hết thì dấu bị ép sát và "ĐỘ ĐẶC" khó đọc hơn "Độ đặc". */
 .label {
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ink-2);
-  margin: 0 0 10px;
+  margin: 0 0 12px;
 }
 
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-
 strong { font-weight: 600; }
 
-/* Văn bản để ĐỌC — bài kiến thức, dòng thời gian. Dùng chữ có chân, khác
-   hẳn phần dữ liệu của bé. Không phải để trang trí: nó nói cho người đọc
-   biết đoạn này là kiến thức lấy từ NHS/WHO, không phải con số app đo
-   được từ nhật ký của họ. */
+/* Văn bản để ĐỌC — bài kiến thức, dòng thời gian. Chữ có chân, khác hẳn
+   phần dữ liệu của bé: nó nói cho người đọc biết đoạn này là kiến thức lấy
+   từ NHS/WHO, không phải con số app đo được từ nhật ký của họ. */
 .read {
   font-family: Lora, Georgia, 'Times New Roman', serif;
   font-size: 17.5px;
@@ -176,68 +191,86 @@ strong { font-weight: 600; }
 .leon-list li::before {
   content: ""; position: absolute; left: 2px; top: 0.72em;
   width: 5px; height: 5px; border-radius: 50%;
-  background: currentColor; opacity: 0.4;
+  background: currentColor; opacity: 0.35;
 }
 
 /* ── Đầu trang ─────────────────────────────────────────────────── */
 
 .topbar {
   display: flex; align-items: center; gap: 12px;
-  padding: 14px 0 10px;
+  padding: 16px 0 8px;
   min-height: 56px;
 }
-.topbar h1 { font-size: 19px; flex: 1; min-width: 0; }
+.topbar h1 { font-size: 20px; flex: 1; min-width: 0; }
 .back {
   display: inline-flex; align-items: center; gap: 6px;
   color: var(--ink-2); text-decoration: none;
-  font-size: 15px; margin: 0 0 2px -6px; padding: 6px;
-  border-radius: var(--radius-s);
+  font-size: 15px; font-weight: 500;
+  margin-left: -10px; padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface); box-shadow: var(--shadow-s);
 }
 .back:hover { color: var(--ink); }
-.pagehead { padding: 4px 0 22px; }
-.pagehead h1 { font-size: 26px; }
-.pagehead .meta { margin-top: 4px; }
+.pagehead { padding: 8px 0 26px; }
+.pagehead .meta { margin-top: 6px; }
 
 /* ── Phần mở đầu trang chính: ngày tuổi ────────────────────────── */
 
-.hero { padding: 10px 0 26px; }
+/* Hình khối trừu tượng duy nhất trong cả app. Một chỗ thôi — thêm chỗ
+   nữa là nó thành hoa văn, không còn là điểm nhấn. */
+.hero {
+  position: relative; overflow: hidden;
+  background: var(--tint-1);
+  border-radius: 26px;
+  padding: 26px 24px 24px;
+  margin-bottom: 20px;
+}
+.hero::before {
+  content: ""; position: absolute;
+  right: -56px; top: -72px; width: 208px; height: 208px;
+  border-radius: 50%;
+  background: var(--surface); opacity: .5;
+}
+.hero > * { position: relative; }
 .hero-num {
-  font-weight: 200;
-  font-size: clamp(76px, 26vw, 116px);
-  line-height: 0.82;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  font-size: clamp(68px, 23vw, 96px);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
   font-variant-numeric: lining-nums tabular-nums;
   display: block;
+  color: var(--brand);
 }
-.hero-unit { font-size: 19px; font-weight: 400; color: var(--ink-2); margin-top: 12px; }
+html.night .hero-num { color: var(--on-brand); }
+.hero-unit { font-size: 20px; font-weight: 600; margin-top: 10px; }
 .hero-note { font-size: 15px; color: var(--ink-2); margin-top: 2px; }
 
 /* Thanh 30 ngày. Tháng đầu là một quãng đếm được, có điểm kết thúc — và
    biết mình đang ở đâu trong quãng đó là thứ làm người ta bớt hoảng. */
 .rail { display: flex; gap: 3px; margin-top: 18px; }
-.rail span {
-  flex: 1; height: 5px; border-radius: 3px;
-  background: var(--rule);
-}
-.rail span.done { background: var(--ink-3); }
-.rail span.now  { background: var(--brand); height: 9px; margin-top: -2px; }
-html.night .rail span.now { background: var(--ink); }
-.rail-cap { display: flex; justify-content: space-between; margin-top: 7px; }
+.rail span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface); }
+.rail span.done { background: var(--brand); opacity: .45; }
+.rail span.now  { background: var(--brand); height: 10px; margin-top: -2px; opacity: 1; }
+html.night .rail span.now, html.night .rail span.done { background: var(--on-brand); }
+.rail-cap { display: flex; justify-content: space-between; margin-top: 8px; }
 
 /* ── Khối thông báo ba mức ─────────────────────────────────────── */
 
 .note {
-  border-left: 3px solid var(--rule);
+  border-left: 4px solid var(--rule);
   background: var(--sunken);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  padding: 16px 18px;
-  margin: 0 0 16px;
+  border-radius: var(--radius-s);
+  padding: 18px 20px;
+  margin: 0 0 18px;
 }
-.note h2, .note h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+/* Căn theo đỉnh chứ không căn giữa: tiêu đề dài xuống hai dòng thì canh
+   giữa đẩy biểu tượng xuống giữa hai dòng, trông như rơi mất. */
+.note h2, .note h3 { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; }
+.note h2 > svg, .note h3 > svg, .note h2 > .muc svg { margin-top: 2px; }
+.note h2 { font-size: 19px; }
 .note p { font-size: 16px; }
-/* Chỉ tiêu đề và vạch bên trái mang màu. Thân bài giữ màu chữ thường:
-   một đoạn dài toàn chữ đỏ đọc mệt hơn hẳn, mà chỗ cần đọc kỹ nhất lại
-   chính là chỗ đó. */
+/* Chỉ tiêu đề và vạch bên trái mang màu. Thân bài giữ màu chữ thường: một
+   đoạn dài toàn chữ đỏ đọc mệt hơn hẳn, mà chỗ cần đọc kỹ nhất là chỗ đó. */
 .note-alert { border-left-color: var(--alert-line); background: var(--alert-bg); }
 .note-watch { border-left-color: var(--watch-line); background: var(--watch-bg); }
 .note-ok    { border-left-color: var(--ok-line);    background: var(--ok-bg); }
@@ -249,35 +282,38 @@ html.night .rail span.now { background: var(--ink); }
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--rule-2);
   border-radius: var(--radius);
-  padding: 18px;
-  margin: 0 0 16px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin: 0 0 18px;
 }
-.panel > h2, .panel > h3 { margin-bottom: 9px; }
+.panel > h2, .panel > h3 { margin-bottom: 10px; }
 
-/* Nhóm nội dung không cần khung: chỉ cần một đường kẻ phía trên. Bản cũ
-   bọc mọi thứ vào thẻ trắng giống hệt nhau, nên cảnh báo đỏ và đường dẫn
-   tới trang khác trông cùng một trọng lượng. */
-.block { padding: 20px 0 4px; border-top: 1px solid var(--rule); margin-top: 8px; }
+/* Nhóm nội dung không cần khung. Khoảng trắng phân nhóm, không phải đường kẻ. */
+.block { padding: 26px 0 6px; margin-top: 10px; }
+.block + .block { border-top: 1px solid var(--rule-2); }
 
-/* ── Danh sách kẻ mảnh ─────────────────────────────────────────── */
+/* ── Danh sách ─────────────────────────────────────────────────── */
 
-.list { list-style: none; margin: 0; padding: 0; }
+.list {
+  list-style: none; margin: 0; padding: 4px 18px;
+  background: var(--surface); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
 .list > li { border-top: 1px solid var(--rule-2); }
 .list > li:first-child { border-top: 0; }
 
 .row {
-  display: flex; align-items: flex-start; gap: 13px;
-  padding: 13px 0; width: 100%;
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 15px 0; width: 100%;
   color: inherit; text-decoration: none;
   background: none; border: 0; font: inherit; text-align: left;
 }
-a.row, button.row { min-height: 52px; align-items: center; }
+a.row, button.row { min-height: 54px; align-items: center; }
 a.row:hover { color: var(--brand); }
 html.night a.row:hover { color: var(--on-brand); }
 .row-main { flex: 1; min-width: 0; }
-.row-title { font-weight: 500; }
+.row-title { font-weight: 600; }
 .row-side { flex-shrink: 0; text-align: right; font-size: 15px; color: var(--ink-2); }
 .row .ic { flex-shrink: 0; color: var(--ink-3); }
 a.row:hover .ic { color: inherit; }
@@ -285,8 +321,8 @@ a.row:hover .ic { color: inherit; }
 /* ── Dấu trạng thái ────────────────────────────────────────────── */
 
 .muc {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 13.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 14px; font-weight: 600;
 }
 .muc svg { flex-shrink: 0; }
 .muc-green  { color: var(--ok); }
@@ -297,94 +333,61 @@ a.row:hover .ic { color: inherit; }
 /* ── Nút ───────────────────────────────────────────────────────── */
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  min-height: 54px; padding: 0 20px; width: 100%;
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 22px; width: 100%;
+  border: 0; border-radius: var(--radius-pill);
   background: var(--surface); color: var(--ink);
-  font: inherit; font-weight: 500; font-size: 17px;
+  box-shadow: var(--shadow-s);
+  font: inherit; font-weight: 600; font-size: 17px;
   cursor: pointer; text-decoration: none;
 }
-.btn:hover { border-color: var(--ink-3); }
-.btn-primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
-.btn-primary:hover { filter: brightness(1.12); border-color: var(--brand); }
-.btn-danger { color: var(--alert); border-color: var(--alert-line); background: transparent; }
+.btn:hover { box-shadow: var(--shadow); }
+.btn-primary { background: var(--brand); color: var(--on-brand); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-danger { color: var(--alert); background: var(--alert-bg); }
 .btn-quiet {
   min-height: 40px; width: auto; padding: 0 12px;
-  background: none; border: 0; color: var(--ink-2);
-  font-size: 14px; text-decoration: underline;
+  background: none; border: 0; box-shadow: none; color: var(--ink-2);
+  font-size: 14px; font-weight: 500; text-decoration: underline;
 }
-.btn-quiet:hover { color: var(--ink); }
-
-/* ── Thanh thao tác trong tầm ngón cái ─────────────────────────── */
-
-/* Ba việc này chiếm gần hết số lần mở app, và chúng thường được bấm bằng
-   một tay trong khi tay kia đang bế bé. Bản cũ đặt chúng ở đầu trang: đọc
-   xong dòng thời gian ở cuối trang thì phải cuộn ngược lên mới ghi được. */
-.thumb {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  background: var(--paper);
-  border-top: 1px solid var(--rule);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.thumb-in {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  max-width: var(--col); margin-inline: auto; padding: 9px 16px 11px;
-}
-.thumb form { display: contents; }
-.thumb-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; min-height: 62px; width: 100%;
-  border: 1px solid var(--rule); border-radius: var(--radius);
-  background: var(--surface); color: var(--ink);
-  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
-  text-decoration: none;
-}
-.thumb-btn .ic { color: var(--ink-2); }
-.thumb-btn.on {
-  background: var(--brand); color: var(--on-brand); border-color: var(--brand);
-}
-.thumb-btn.on .ic { color: inherit; }
-body.has-thumb { padding-bottom: 104px; }
-
-/* Hai lựa chọn ghi giờ, bày cạnh nhau */
-.segs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 18px;
-  border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
-.seg {
-  min-height: 46px; display: flex; align-items: center; justify-content: center;
-  background: var(--surface); color: var(--ink-2);
-  font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
-  border: 0; border-right: 1px solid var(--rule); text-decoration: none;
-}
-.seg:last-child { border-right: 0; }
-.seg[aria-selected="true"] { background: var(--brand); color: var(--on-brand); }
+.btn-quiet:hover { color: var(--ink); box-shadow: none; }
 
 /* ── Thanh tab ─────────────────────────────────────────────────── */
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   background: var(--surface);
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--rule-2);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs-in {
   display: grid; grid-template-columns: repeat(5, 1fr);
-  max-width: var(--col); margin-inline: auto;
+  max-width: var(--col); margin-inline: auto; padding: 8px 8px 6px; gap: 2px;
 }
 .tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; min-height: 58px; padding: 7px 2px 8px;
+  gap: 4px; min-height: 54px; padding: 7px 2px;
   color: var(--ink-3); text-decoration: none;
-  font-size: 11.5px; font-weight: 500; line-height: 1.2; text-align: center;
-  border-top: 2px solid transparent; margin-top: -1px;
+  font-size: 11.5px; font-weight: 600; line-height: 1.2; text-align: center;
+  border-radius: var(--radius-s);
 }
-.tab.on { color: var(--brand); border-top-color: var(--brand); }
-html.night .tab.on { color: var(--on-brand); border-top-color: var(--on-brand); }
+.tab.on { color: var(--brand); background: var(--brand-2); }
+html.night .tab.on { color: var(--on-brand); background: var(--sunken); }
 .tab:hover { color: var(--ink); }
-body.has-tabs { padding-bottom: 86px; }
+body.has-tabs { padding-bottom: 88px; }
 
 /* Thanh ghi nhanh nằm NGAY TRÊN thanh tab, không thay thế nó. */
-.quick { position: fixed; left: 0; right: 0; bottom: 58px; z-index: 39;
-  padding-bottom: env(safe-area-inset-bottom); }
+.quick {
+  position: fixed; left: 0; right: 0; bottom: 68px; z-index: 39;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* Ba nút nổi trên nền trong suốt thì chữ của trang lọt qua khe giữa chúng
+     và đọc ra một câu cụt. Dải mờ này làm nội dung tan dần phía dưới thay vì
+     bị cắt ngang — vẫn thấy còn nội dung bên dưới, nhưng không đọc nhầm. */
+  background: linear-gradient(to bottom, transparent, var(--paper) 42%);
+  padding-top: 26px;
+  pointer-events: none;
+}
+.quick-in > * { pointer-events: auto; }
 .quick-in {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   max-width: var(--col); margin-inline: auto; padding: 0 16px 10px;
@@ -393,69 +396,91 @@ body.has-tabs { padding-bottom: 86px; }
 .quick-btn {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 48px; width: 100%;
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  border: 0; border-radius: var(--radius-pill);
   background: var(--surface); color: var(--ink);
-  font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer;
+  font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
   text-decoration: none;
-  box-shadow: 0 2px 10px rgba(18,48,60,.08);
+  box-shadow: 0 2px 14px rgba(25,26,46,.10);
 }
-html.night .quick-btn { box-shadow: none; }
+html.night .quick-btn { box-shadow: none; border: 1px solid var(--rule); }
 .quick-btn .ic { color: var(--ink-2); }
-.quick-btn.on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.quick-btn.on { background: var(--brand); color: var(--on-brand); }
 .quick-btn.on .ic { color: inherit; }
-body.has-quick { padding-bottom: 148px; }
+body.has-quick { padding-bottom: 152px; }
 
 /* ── Ô chọn lớn trong tab Nhật ký ──────────────────────────────── */
 
-.picks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.picks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .pick {
-  display: flex; flex-direction: column; gap: 8px;
-  min-height: 96px; padding: 15px 16px;
-  border: 1px solid var(--rule); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 9px;
+  min-height: 112px; padding: 18px;
+  border: 0; border-radius: var(--radius);
   background: var(--surface); color: var(--ink); text-decoration: none;
+  box-shadow: var(--shadow-s);
 }
-.pick:hover { border-color: var(--ink-3); }
+.pick:hover { box-shadow: var(--shadow); }
 .pick .ic { color: var(--ink-2); }
-.pick-name { font-weight: 500; }
-.pick-sub { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
-.pick.running { border-color: var(--brand); background: var(--ok-bg); }
-html.night .pick.running { background: var(--sunken); }
-.pick.soon { opacity: .55; }
+.pick-name { font-weight: 700; font-size: 17px; }
+.pick-sub { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+/* Màu thẻ lấy từ họ lạnh. Không dùng xanh lá / vàng / đỏ để trang trí —
+   ba họ đó trong app này là ba mức trạng thái, không phải màu cho đẹp. */
+.pick-1 { background: var(--tint-1); }
+.pick-2 { background: var(--tint-2); }
+.pick-3 { background: var(--tint-3); }
+.pick-4 { background: var(--tint-4); }
+.pick.running { background: var(--brand); color: var(--on-brand); }
+.pick.running .ic, .pick.running .pick-sub { color: inherit; opacity: .9; }
+.pick.soon { background: var(--sunken); box-shadow: none; opacity: .72; }
+
+/* Hai lựa chọn ghi giờ, bày cạnh nhau */
+.segs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 20px;
+  background: var(--sunken); border-radius: var(--radius-pill); padding: 4px;
+}
+.seg {
+  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--ink-2);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  border: 0; border-radius: var(--radius-pill); text-decoration: none;
+}
+.seg[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-s); }
 
 /* ── Biểu mẫu ──────────────────────────────────────────────────── */
 
-.field { display: block; margin: 0 0 16px; }
+.field { display: block; margin: 0 0 18px; }
 .field > span, .field-label {
-  display: block; font-size: 14.5px; font-weight: 500;
-  color: var(--ink-2); margin-bottom: 6px;
+  display: block; font-size: 15px; font-weight: 600;
+  color: var(--ink); margin-bottom: 8px;
 }
 .input, select.input, textarea.input {
-  width: 100%; min-height: 54px;
-  padding: 13px 15px;
+  width: 100%; min-height: 56px;
+  padding: 14px 18px;
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--rule); border-radius: var(--radius-s);
   font: inherit; font-size: 17px;
 }
-textarea.input { min-height: 104px; line-height: 1.5; resize: vertical; }
-select.input { appearance: none; padding-right: 40px;
+.input:focus { border-color: var(--brand); }
+textarea.input { min-height: 112px; line-height: 1.5; resize: vertical; }
+select.input { appearance: none; padding-right: 44px;
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
                     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 20px) 24px, calc(100% - 14px) 24px;
+  background-position: calc(100% - 22px) 25px, calc(100% - 16px) 25px;
   background-size: 6px 6px; background-repeat: no-repeat; }
 .input::placeholder { color: var(--ink-3); }
-.hint { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+.hint { font-size: 13.5px; color: var(--ink-2); margin-top: 7px; line-height: 1.5; }
 
-fieldset { border: 0; margin: 0 0 16px; padding: 0; }
+fieldset { border: 0; margin: 0 0 18px; padding: 0; }
 legend { padding: 0; }
 
-.chips { display: grid; gap: 8px; }
+.chips { display: grid; gap: 9px; }
 .chips-2 { grid-template-columns: repeat(2, 1fr); }
 .chips-3 { grid-template-columns: repeat(3, 1fr); }
 .chip {
   display: flex; align-items: center; justify-content: center;
-  min-height: 54px; padding: 8px 10px; text-align: center;
-  border: 1px solid var(--rule); border-radius: var(--radius-s);
+  min-height: 56px; padding: 8px 12px; text-align: center;
+  border: 0; border-radius: var(--radius-s);
   background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-s);
   font-size: 15px; font-weight: 500; cursor: pointer; line-height: 1.3;
 }
 /* Ô chọn thật vẫn nằm trong luồng bàn phím và vẫn được trình đọc màn hình
@@ -465,26 +490,24 @@ legend { padding: 0; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.chip:has(input:checked) {
-  background: var(--brand); color: var(--on-brand); border-color: var(--brand);
-}
+.chip:has(input:checked) { background: var(--brand); color: var(--on-brand); }
 .chip:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
-.chip-flag:has(input:checked) { background: var(--alert); border-color: var(--alert); color: #fff; }
+.chip-flag:has(input:checked) { background: var(--alert); color: #fff; }
 html.night .chip-flag:has(input:checked) { background: var(--alert-bg); color: var(--alert); }
 
 /* ── Chi tiết đóng mở ──────────────────────────────────────────── */
 
-details { margin: 0 0 16px; }
+details { margin: 0 0 18px; }
 summary {
   cursor: pointer; list-style: none;
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 14.5px; color: var(--ink-2);
-  padding: 9px 0; min-height: 40px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500; color: var(--ink-2);
+  padding: 10px 0; min-height: 44px;
 }
 summary::-webkit-details-marker { display: none; }
 summary::before {
   content: ""; width: 7px; height: 7px; flex-shrink: 0;
-  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
   transform: rotate(-45deg); transition: transform .15s ease;
 }
 details[open] > summary::before { transform: rotate(45deg); }
@@ -493,20 +516,20 @@ summary:hover { color: var(--ink); }
 /* ── Vặt vãnh ──────────────────────────────────────────────────── */
 
 .pill {
-  display: inline-block; padding: 2px 8px; border-radius: 99px;
+  display: inline-block; padding: 4px 12px; border-radius: var(--radius-pill);
   background: var(--sunken); color: var(--ink-2);
-  font-size: 12.5px; font-weight: 500;
+  font-size: 13px; font-weight: 600;
 }
 .code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px; word-break: break-all; line-height: 1.6;
-  background: var(--sunken); border: 1px solid var(--rule-2);
-  border-radius: var(--radius-s); padding: 12px 14px;
+  background: var(--sunken); border: 0;
+  border-radius: var(--radius-s); padding: 16px 18px;
   color: var(--ink);
 }
 .stack > * + * { margin-top: 10px; }
 .foot {
-  margin-top: 36px; padding: 18px 0 36px;
+  margin-top: 40px; padding: 22px 0 40px;
   border-top: 1px solid var(--rule-2);
   font-size: 13.5px; color: var(--ink-3); line-height: 1.6;
 }
@@ -518,9 +541,9 @@ summary:hover { color: var(--ink); }
 /* ── Nền tảng ──────────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 html.night :focus-visible { outline-color: var(--on-brand); }
 
