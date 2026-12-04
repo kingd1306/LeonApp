@@ -4,10 +4,7 @@
 {% block bodyclass %}has-tabs{% endblock %}
 {% block body %}
 
-<header class="topbar">
-  <a class="back" href="/b/{{ baby.secret_token }}">{{ icon('back', 18) }} Trang chính</a>
-</header>
-<div class="pagehead">
+<div class="pagehead" style="padding-top:18px">
   <h1>Tăng trưởng</h1>
   <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
 </div>

@@ -6,17 +6,17 @@ import pytest
 
 from app.core import clock
 
-TABS = ["tong-quan", "nhat-ky", "tiem-chung", "hoi", "tai-khoan"]
+TABS = ["tong-quan", "nhat-ky", "tang-truong", "tiem-chung", "hoi", "tai-khoan"]
 
 
-@pytest.mark.parametrize("duong_dan", ["", "/nhat-ky", "/tiem-chung", "/hoi", "/tai-khoan"])
+@pytest.mark.parametrize("duong_dan", ["", "/nhat-ky", "/tang-truong", "/tiem-chung", "/hoi", "/tai-khoan"])
 def test_moi_tab_deu_mo_duoc_va_deu_co_thanh_tab(client, token, duong_dan):
     r = client.get(f"/b/{token}{duong_dan}")
     assert r.status_code == 200
     for t in TABS:
         assert f'class="tab' in r.text
     # Thanh tab phải dẫn tới cả năm chỗ, từ bất cứ trang nào
-    for href in ["", "/nhat-ky", "/tiem-chung", "/hoi", "/tai-khoan"]:
+    for href in ["", "/nhat-ky", "/tang-truong", "/tiem-chung", "/hoi", "/tai-khoan"]:
         assert f'href="/b/{token}{href}"' in r.text
 
 
@@ -218,3 +218,23 @@ def test_dat_so_cu_qua_thap_thi_app_keo_len_va_noi_ro(client, token):
 def test_tong_quan_va_nhat_ky_deu_co_duong_vao_lich(client, token):
     for p in ("", "/nhat-ky"):
         assert f"/b/{token}/lich-sinh-hoat" in client.get(f"/b/{token}{p}").text
+
+
+def test_tang_truong_co_tab_rieng(client, token):
+    """Trước đây Tăng trưởng nằm lẫn trong Tổng quan và không ai tìm ra.
+
+    Phân loại cho gọn mà người dùng không tìm được thì phân loại đó hỏng —
+    cân nặng là thứ bố mẹ lần đầu lo nhất, nó phải có ô riêng trên thanh tab.
+    """
+    for duong_dan in ("", "/nhat-ky", "/tai-khoan"):
+        page = client.get(f"/b/{token}{duong_dan}").text
+        assert f'href="/b/{token}/tang-truong"' in page
+        assert "Tăng trưởng" in page
+
+
+def test_dang_o_trang_tang_truong_thi_tab_do_sang(client, token):
+    page = client.get(f"/b/{token}/tang-truong").text
+    import re
+    tab_dang_mo = re.search(r'class="tab on"[^>]*href="([^"]+)"', page)
+    assert tab_dang_mo, "không tab nào được đánh dấu đang mở"
+    assert tab_dang_mo.group(1).endswith("/tang-truong")

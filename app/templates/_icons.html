@@ -79,6 +79,8 @@
     <path d="M3.5 10.6 12 3.8l8.5 6.8V20H3.5Z"/><path d="M9.3 20v-5.6h5.4V20"/>
   {%- elif name == 'nhat-ky' -%}
     <path d="M6 3.5h12v17H6Z"/><path d="M6 8H3.5"/><path d="M6 12H3.5"/><path d="M6 16H3.5"/><path d="M9.5 8h5"/><path d="M9.5 12h5"/>
+  {%- elif name == 'tang-truong' -%}
+    <path d="M3.5 20.5h17"/><path d="M4 16.5 9 11l3.4 3.4L20 6.8"/><path d="M15.4 6.8H20v4.6"/>
   {%- elif name == 'tiem-chung' -%}
     <path d="m15.5 3.5 5 5"/><path d="m18 6-9.3 9.3a2 2 0 0 0-.55 1.05L7.5 20l3.65-.65a2 2 0 0 0 1.05-.55L21.5 9.5"/><path d="m10.5 8.5 5 5"/><path d="M6 17 3 20"/>
   {%- elif name == 'hoi' -%}
@@ -90,22 +92,29 @@
 {%- endmacro %}
 
 {#
-  Thanh tab. Năm chỗ, cố định dưới đáy, luôn trong tầm ngón cái.
+  Thanh tab. Sáu chỗ, cố định dưới đáy, luôn trong tầm ngón cái.
 
-  Vì sao năm chứ không phải bảy: app có bảy phần, nhưng quá năm ô thì mỗi ô
-  hẹp hơn vùng chạm của một ngón tay cái. Tăng trưởng nằm trong Tổng quan vì
-  nó CHÍNH LÀ tình trạng của bé; Kiến thức nằm trong Hỏi đáp vì cả hai cùng
-  trả lời một câu "tôi muốn biết một điều".
+  Ban đầu chỉ có năm, và Tăng trưởng nằm trong Tổng quan với lý do "nó CHÍNH
+  LÀ tình trạng của bé". Lý luận nghe xuôi nhưng sai trên thực tế: chủ dự án
+  mở app lên và không tìm thấy chỗ ghi cân nặng. Phân loại cho gọn mà người
+  dùng không tìm ra thì phân loại đó hỏng.
+
+  Cân nặng cũng là thứ bố mẹ lần đầu lo nhất và xem thường xuyên nhất sau
+  nhật ký, nên nó xứng đáng một ô riêng hơn là nằm lẫn trong một trang dài.
+
+  Kiến thức vẫn nằm trong Hỏi đáp, và Lịch sinh hoạt vẫn nằm trong Nhật ký —
+  hai chỗ đó cùng trả lời một câu hỏi với tab chứa chúng.
 #}
 {% macro tabs(token, dang_mo) -%}
 <nav class="tabs" aria-label="Chuyển phần">
   <div class="tabs-in">
     {% for key, href, name in [
-      ('tong-quan',  '',            'Tổng quan'),
-      ('nhat-ky',    '/nhat-ky',    'Nhật ký'),
-      ('tiem-chung', '/tiem-chung', 'Tiêm chủng'),
-      ('hoi',        '/hoi',        'Hỏi đáp'),
-      ('tai-khoan',  '/tai-khoan',  'Tài khoản')] %}
+      ('tong-quan',   '',             'Tổng quan'),
+      ('nhat-ky',     '/nhat-ky',     'Nhật ký'),
+      ('tang-truong', '/tang-truong', 'Tăng trưởng'),
+      ('tiem-chung',  '/tiem-chung',  'Tiêm chủng'),
+      ('hoi',         '/hoi',         'Hỏi đáp'),
+      ('tai-khoan',   '/tai-khoan',   'Tài khoản')] %}
     <a class="tab {% if dang_mo == key %}on{% endif %}"
        href="/b/{{ token }}{{ href }}"
        {% if dang_mo == key %}aria-current="page"{% endif %}>

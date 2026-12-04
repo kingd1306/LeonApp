@@ -742,7 +742,7 @@ def growth_page(token: str, request: Request, session: Session = Depends(get_ses
 
     return templates.TemplateResponse(
         request, "growth.html",
-        _ctx(baby, tab="tong-quan", records=g.get("records", []),
+        _ctx(baby, tab="tang-truong", records=g.get("records", []),
              assessment=g.get("assessment"), points=g.get("points", [])),
     )
 

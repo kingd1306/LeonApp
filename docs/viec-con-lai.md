@@ -170,6 +170,23 @@ hồ sơ, dù thực tế là bố trực ca đêm.
       trong `localStorage`. Nó đọc giờ từ trình duyệt nên không dính lỗi
       múi giờ UTC ở gạch đầu dòng trên.
 
+### 11. Thanh tab — quyết định đã sửa một lần
+
+Ban đầu năm tab, Tăng trưởng nằm trong Tổng quan với lý do "nó CHÍNH LÀ
+tình trạng của bé". Lý luận nghe xuôi nhưng hỏng trên thực tế: chủ dự án
+mở app lên và không tìm thấy chỗ ghi cân nặng. Phân loại cho gọn mà người
+dùng không tìm ra thì phân loại đó sai.
+
+Giờ sáu tab: Tổng quan · Nhật ký · Tăng trưởng · Tiêm chủng · Hỏi đáp ·
+Tài khoản. Nhãn xuống hai dòng, vừa trên màn hình 375px (iPhone SE).
+
+Hai chỗ vẫn nằm lồng bên trong, và lần này có lý do khác: Kiến thức trong
+Hỏi đáp, Lịch sinh hoạt trong Nhật ký — chúng trả lời cùng một câu hỏi với
+tab chứa chúng, và đều có đường dẫn thấy được từ trang gốc của tab.
+
+- [ ] Nếu sau này thêm phần thứ bảy thì không nhét thêm ô được nữa. Lúc đó
+      phải đổi ô cuối thành "Thêm", như cách phần lớn app làm.
+
 ### 10. Lịch sinh hoạt — ✅ làm 04/12/2026, còn mở vài chỗ
 
 Nhịp Bú → Thức → Ngủ gợi ý theo ngày tuổi, bố mẹ tự chỉnh được.
