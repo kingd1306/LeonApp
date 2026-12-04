@@ -152,15 +152,21 @@ hồ sơ, dù thực tế là bố trực ca đêm.
 
 ### 8. Nợ kỹ thuật
 
-- [ ] **Migration.** Hiện dùng `Base.metadata.create_all()`. Đủ cho tới khi
-      có dữ liệu thật; sau đó mỗi lần đổi schema là một lần mất dữ liệu.
-      Alembic, hoặc chấp nhận và ghi rõ là chấp nhận.
+- [x] **Migration.** ✅ Xong 04/12/2026 — Alembic. Bản nền
+      `ab57aeb145aa` mô tả đúng schema đang chạy; cả Neon production lẫn
+      `leon.db` đã được `stamp` vào bản đó. `init_db()` giờ chỉ tạo bảng
+      trên SQLite. Quy trình đổi schema ở `docs/huong-dan-deploy.md`.
+      `tests/test_migrations.py` bắt trường hợp sửa model mà quên sinh
+      migration — loại lệch mà test thường không thấy, vì test cũng dựng
+      bảng từ chính model.
 - [ ] **Múi giờ.** `timezone_name` có trong model, mặc định
       `Asia/Ho_Chi_Minh`, nhưng chưa dùng tới. Cửa sổ 24 giờ hiện tính theo
       UTC. Với một app một gia đình thì chưa sai; với người dùng ở nước ngoài
       thì sai.
-- [ ] **Chế độ ban đêm** đã có trong thiết kế (nền đen, chữ đỏ, tự bật
-      21:00–06:00) — kiểm lại xem đã cài đặt đủ chưa.
+- [x] **Chế độ ban đêm** ✅ đã kiểm 04/12/2026: có đủ trong
+      `app/templates/base.html`, tự bật 21:00–06:00 và nhớ lựa chọn tay
+      trong `localStorage`. Nó đọc giờ từ trình duyệt nên không dính lỗi
+      múi giờ UTC ở gạch đầu dòng trên.
 
 ### 9. Việc nghiên cứu còn mở
 

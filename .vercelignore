@@ -17,3 +17,5 @@ __pycache__/
 .neon/
 .vercel/
 node_modules/
+migrations/
+alembic.ini

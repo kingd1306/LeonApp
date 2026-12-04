@@ -62,7 +62,7 @@ Neon đưa `DATABASE_URL` (qua pooler) và `DATABASE_URL_UNPOOLED` (trực tiế
 - **Ứng dụng** dùng chuỗi pooled — đúng cho môi trường serverless.
 - **Tạo và đổi cấu trúc bảng** dùng chuỗi trực tiếp. PgBouncer ở chế độ
   transaction không giữ được trạng thái mà DDL dài cần, và lỗi kiểu đó
-  hiện ra rất khó hiểu. `tools/tao_bang.py` tự chọn đúng chuỗi.
+  hiện ra rất khó hiểu. Alembic tự chọn đúng chuỗi (`settings.ddl_url`).
 
 ### Nếu cần lấy lại biến
 
@@ -97,7 +97,7 @@ cũng chỉ thấy chữ `Hidden`.
 
 Vẫn là chuỗi **`DATABASE_URL`** (qua pooler), không phải
 `DATABASE_URL_UNPOOLED`. Chuỗi trực tiếp chỉ dùng cho việc tạo/sửa bảng từ
-máy bạn — xem `tools/tao_bang.py`.
+máy bạn — xem `migrations/env.py`.
 
 ### Hai thứ phải sửa mới deploy được
 
@@ -128,13 +128,28 @@ mà dữ liệu vẫn còn, mới biết nó nằm ở Neon.
 
 ### Hai việc còn mở
 
-**Chưa nối GitHub.** `vercel link` thử nối tới `kingd1306/LeonApp` và bị từ
-chối: *You need to add a Login Connection to your GitHub account first* —
-tài khoản Vercel đăng nhập bằng email chứ không bằng GitHub. Hệ quả: push
-code lên GitHub **không** tự deploy. Muốn cập nhật app thì chạy
-`vercel deploy --prod` từ máy. Muốn tự động thì vào
-https://vercel.com/account/settings/authentication nối tài khoản GitHub rồi
-chạy `vercel git connect`.
+**Chưa nối GitHub — và nó chặn cả `vercel deploy` khi cây làm việc sạch.**
+`vercel link` thử nối tới `kingd1306/LeonApp` và bị từ chối: *You need to
+add a Login Connection to your GitHub account first* — tài khoản Vercel
+đăng nhập bằng email chứ không bằng GitHub.
+
+Hệ quả thứ nhất: push code lên GitHub **không** tự deploy.
+
+Hệ quả thứ hai, lắt léo hơn và đã làm hỏng một lần deploy: khi thư mục
+không còn thay đổi chưa commit, CLI gắn thông tin commit vào bản deploy, và
+Vercel đối chiếu tác giả commit với chủ tài khoản. Tác giả commit là
+`208101152+kingd1306@users.noreply.github.com`, tài khoản Vercel là một
+email khác, không có cầu nối nào giữa hai cái → *The commit author doesn't
+have access to this team*. Nghịch lý là cứ còn file chưa commit thì deploy
+lại chạy, vì khi đó CLI không gắn thông tin commit.
+
+Cách chữa tận gốc, một lần, xong cả hai hệ quả: vào
+https://vercel.com/account/settings/authentication → **Login Connections**
+→ nối GitHub, rồi `vercel git connect`.
+
+Cách đi vòng khi cần deploy ngay: chép dự án sang một thư mục không có
+`.git` rồi chạy `vercel deploy --prod` ở đó. Không có `.git` thì không có
+thông tin commit để đối chiếu.
 
 **Còn một Protection Bypass Secret.** Lệnh `vercel curl` tự tạo một mã bỏ
 qua xác thực để kiểm tra deployment. Production vốn đã mở công khai nên mã
@@ -189,12 +204,49 @@ git push
 
 Vercel tự deploy lại khi có commit mới trên `main`. Khoảng 1–2 phút.
 
-⚠️ **Nhưng nếu lần cập nhật đó đổi cấu trúc database** (thêm cột, đổi tên
-bảng), `tools/tao_bang.py` **không** sửa bảng đã có — nó chỉ tạo bảng còn
-thiếu. Đây là nợ kỹ thuật đã ghi trong `docs/viec-con-lai.md` mục 8, và nó
-là việc duy nhất trong danh sách mà để muộn thì mất dữ liệu không lấy lại
-được. Trước khi làm thay đổi kiểu đó, hãy sao lưu: Neon → project →
-**Backups**, hoặc chạy `pg_dump`.
+### Khi lần cập nhật đó đổi cấu trúc database
+
+Thêm cột, đổi tên bảng, thêm ràng buộc — những thứ này do **Alembic** lo.
+Quy trình đầy đủ:
+
+```bash
+# 1. Sửa app/models.py
+# 2. Sinh migration từ chỗ khác nhau giữa model và database
+.venv/bin/alembic revision --autogenerate -m "them cot ghi_chu vao baby"
+
+# 3. ĐỌC file vừa sinh ra trong migrations/versions/.
+#    Autogenerate đoán, không hiểu. Nó không phân biệt được "đổi tên cột"
+#    với "xóa cột cũ rồi thêm cột mới" — và hai việc đó khác nhau ở chỗ
+#    một việc giữ dữ liệu, việc kia xóa sạch.
+
+# 4. Thử trên máy mình trước
+.venv/bin/alembic -x url="sqlite:///$(pwd)/leon.db" upgrade head
+
+# 5. Chạy test — có bài tự so model với migration
+.venv/bin/python -m pytest
+
+# 6. Sao lưu production: Neon → project → Backups
+
+# 7. Chạy lên production
+.venv/bin/alembic upgrade head
+
+# 8. Deploy code mới
+vercel deploy --prod
+```
+
+Thứ tự bước 7 trước bước 8 là cố ý: thêm cột trước rồi mới đưa code dùng
+cột đó lên. Làm ngược lại thì có một khoảng thời gian code mới đang chạy
+trên bảng cũ, và mỗi request vào đúng chỗ đó là một lỗi 500.
+
+Lùi lại một bước: `.venv/bin/alembic downgrade -1`.
+
+Xem đang ở đâu: `.venv/bin/alembic current` · xem lịch sử:
+`.venv/bin/alembic history`.
+
+⚠️ **App không tự chạy migration lúc khởi động, và đó là cố ý.** Trên
+Vercel mỗi request có thể là một tiến trình mới; để nó tự nâng cấp là để
+nhiều tiến trình cùng sửa cấu trúc một lúc. `init_db()` trong `app/db.py`
+chỉ còn tạo bảng trên SQLite cho máy dev và cho test.
 
 ---
 

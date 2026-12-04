@@ -49,6 +49,22 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def init_db() -> None:
+    """Tạo bảng cho máy dev và cho test — CHỈ trên SQLite.
+
+    Trên Postgres thì không làm gì. Cấu trúc bảng production do Alembic
+    quản lý, và chỉ nên có một thứ quản lý nó.
+
+    Vì sao không để create_all() chạy cả trên Postgres "cho chắc":
+    create_all() biết thêm bảng còn thiếu nhưng KHÔNG biết sửa bảng đã có.
+    Để nó chạy song song với Alembic là tự tạo ra hai nguồn sự thật — bảng
+    mới thì nó tạo giúp, còn cột mới thì nó lặng lẽ bỏ qua, và `alembic
+    current` vẫn báo mọi thứ ổn. Lỗi sẽ lộ ra ở một request bất kỳ, nhiều
+    ngày sau, dưới dạng UndefinedColumn.
+
+    Nâng cấp production: .venv/bin/alembic upgrade head
+    """
+    if not IS_SQLITE:
+        return
     Base.metadata.create_all(engine)
 
 

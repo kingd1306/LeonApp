@@ -83,3 +83,30 @@ def test_env_local_khong_bao_gio_duoc_commit():
         cwd=root, capture_output=True, text=True,
     ).stdout.strip()
     assert theo_doi == "", f"git đang theo dõi: {theo_doi}"
+
+
+def test_init_db_khong_dung_toi_postgres(monkeypatch):
+    """Trên Postgres, init_db() phải im lặng đi ra.
+
+    App gọi init_db() mỗi lần khởi động. Trên Vercel, mỗi request có thể là
+    một tiến trình mới — nếu hàm này còn gọi create_all() trên Postgres thì
+    nó vừa chạy đua với chính nó, vừa âm thầm dựng bảng ngoài tầm kiểm soát
+    của Alembic.
+
+    Chuỗi dưới đây trỏ vào một cổng không có ai nghe. Nếu init_db() thử kết
+    nối thật, test này sẽ hỏng ngay — đó chính là điều cần bắt.
+    """
+    import importlib
+
+    import app.config
+    import app.db
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:1/khong-co")
+    app.config.get_settings.cache_clear()
+    importlib.reload(app.db)
+    try:
+        assert app.db.IS_SQLITE is False
+        app.db.init_db()  # không được ném lỗi, vì không được kết nối
+    finally:
+        app.config.get_settings.cache_clear()
+        importlib.reload(app.db)
