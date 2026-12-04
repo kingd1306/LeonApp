@@ -20,30 +20,21 @@ Cần có:
 
 ---
 
-## Bước 1 — Đưa code lên GitHub
+## Bước 1 — Đưa code lên GitHub ✅ ĐÃ XONG
 
-Vercel deploy từ một repo Git. Repo hiện đang nằm trên máy bạn.
+Repo: **https://github.com/kingd1306/LeonApp** (Private, nhánh `main`).
 
-**1.1.** Tạo repo mới ở https://github.com/new
+Đã làm ngày 04/12/2026. Hai điều đã xử lý lúc đó, ghi lại để nhớ:
 
-- Tên: `leon-app` (hoặc gì cũng được)
-- **Chọn Private.** Repo này chứa nội dung y tế chưa qua rà soát, và sau
-  này sẽ có lịch sử commit của dữ liệu gia đình. Không có lý do gì để công khai.
-- **Không** tick "Add a README file" — repo đã có sẵn.
+- **Lịch sử commit đã được viết lại** để bỏ email công ty. Mọi commit nay
+  mang `kingd1306 <208101152+kingd1306@users.noreply.github.com>` — địa chỉ
+  ẩn danh GitHub cấp, liên kết đúng tài khoản mà không lộ email nào.
+- **Repo này xác thực qua `gh`, cấu hình cục bộ.** Máy có hai tài khoản
+  GitHub; `git config --local credential.https://github.com.helper` trỏ
+  riêng repo này vào `gh`, nên không phụ thuộc tài khoản nào đang hoạt
+  động. Đổi tài khoản làm việc bằng `gh auth switch`.
 
-**1.2.** Trên máy, trong thư mục `Leon App`:
-
-```bash
-git remote add origin https://github.com/<tên-tài-khoản>/leon-app.git
-git branch -M main
-git push -u origin main
-```
-
-Nếu nó hỏi mật khẩu: GitHub không nhận mật khẩu tài khoản từ lâu rồi. Tạo
-một Personal Access Token ở https://github.com/settings/tokens và dán token
-đó vào chỗ mật khẩu.
-
-**Kiểm tra:** mở repo trên GitHub, thấy thư mục `app/`, `corpus/`, `tests/`.
+Từ đây về sau chỉ cần `git push` như bình thường.
 
 ---
 
