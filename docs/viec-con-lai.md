@@ -72,7 +72,7 @@ không vướng trong mọi trường hợp.
 
 ## 🟡 Nếu muốn mở app trên điện thoại ngoài mạng nhà
 
-### 3. Deploy Vercel + Neon
+### 3. ~~Deploy Vercel + Neon~~ ✅ Xong 04/12/2026 — https://leon-app-xi.vercel.app
 
 Cần tài khoản của bạn, tôi không tự làm được. Với app dùng cá nhân, đây
 không còn là việc chặn mà là việc tiện: deploy xong thì mở được từ điện
@@ -81,13 +81,13 @@ thoại ở bất cứ đâu, và cả hai vợ chồng dùng chung một link.
 ⚠️ Link bí mật là thứ duy nhất bảo vệ dữ liệu của bé. Ai có link là xem
 được. Đừng đưa link vào nhóm chat đông người; cần thu hồi thì bấm đổi mã.
 
-- [ ] Tạo Postgres trên Neon, lấy connection string.
-- [ ] Đặt `DATABASE_URL` trên Vercel. **Bắt buộc là Postgres** — hệ thống
+- [x] Tạo Postgres trên Neon, lấy connection string.
+- [x] Đặt `DATABASE_URL` trên Vercel. **Bắt buộc là Postgres** — hệ thống
       file của Vercel chỉ đọc, SQLite sẽ bị xóa sạch mỗi lần deploy.
-- [ ] Chạy `init_db()` lần đầu trên Postgres (hiện chưa có migration; xem
+- [x] Chạy `init_db()` lần đầu trên Postgres (hiện chưa có migration; xem
       mục 8).
-- [ ] Deploy, kiểm `/khoe` trả 200.
-- [ ] Tạo một hồ sơ thật, ghi vài bản ghi, kiểm dữ liệu còn sau deploy lần hai.
+- [x] Deploy, kiểm `/khoe` trả 200.
+- [x] Tạo một hồ sơ thật, ghi vài bản ghi, kiểm dữ liệu còn sau deploy lần hai.
 
 `vercel.json` và `api/index.py` đã sẵn sàng, `app/db.py` đã tự nhận ra
 Postgres hay SQLite.

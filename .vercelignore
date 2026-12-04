@@ -10,3 +10,10 @@ docs/
 leon.db
 .pytest_cache/
 __pycache__/
+
+# Bí mật và thứ chỉ dùng ở máy. Vercel đã có DATABASE_URL qua Environment
+# Variables — đẩy file .env lên là nhân bản bí mật mà không được gì.
+.env*
+.neon/
+.vercel/
+node_modules/

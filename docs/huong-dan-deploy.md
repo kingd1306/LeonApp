@@ -72,47 +72,77 @@ neon env pull        # ghi lại .env.local
 
 ---
 
-## Bước 4 — Deploy lên Vercel
+## Bước 4 và 5 — Deploy lên Vercel ✅ ĐÃ XONG
 
-**4.1.** Đăng ký ở https://vercel.com/signup — đăng nhập bằng GitHub.
+Làm ngày 04/12/2026 bằng Vercel CLI, không qua dashboard.
 
-**4.2.** Bấm **Add New… → Project**, chọn repo `leon-app` vừa đẩy lên.
+**Địa chỉ app: https://leon-app-xi.vercel.app**
 
-**4.3.** Ở màn hình cấu hình, **trước khi bấm Deploy**:
+### Đã chạy những lệnh gì
 
-- Framework Preset: **Other** (Vercel có thể tự đoán sai)
-- Build/Output/Install Command: **để trống hết**. File `vercel.json` trong
-  repo đã khai báo đủ.
-- Mở mục **Environment Variables**, thêm:
+```sh
+npm install --global vercel@latest
+vercel login                      # mở trình duyệt, bạn tự bấm
+vercel link --yes --project leon-app
+vercel env add DATABASE_URL production   # đọc thẳng từ .env.local qua ống
+vercel deploy --prod --yes
+```
 
-  | Name | Lấy ở đâu |
-  |---|---|
-  | `DATABASE_URL` | dòng `DATABASE_URL` trong `.env.local` |
+Lệnh thứ tư là lý do hướng dẫn cũ ở đây đã bị xóa. Bản cũ bắt mở
+`.env.local` bằng trình soạn thảo rồi dán chuỗi kết nối vào ô Environment
+Variables trên dashboard. Có CLI thì chuỗi đi thẳng từ file sang Vercel qua
+ống, không hiện trên màn hình, không nằm trong lịch sử shell, không qua
+clipboard. Trên Vercel nó được lưu kiểu **Secret** — chính bạn mở dashboard
+cũng chỉ thấy chữ `Hidden`.
 
-  Tick cho cả ba môi trường (Production, Preview, Development).
+Vẫn là chuỗi **`DATABASE_URL`** (qua pooler), không phải
+`DATABASE_URL_UNPOOLED`. Chuỗi trực tiếp chỉ dùng cho việc tạo/sửa bảng từ
+máy bạn — xem `tools/tao_bang.py`.
 
-  ⚠️ **Bước này bắt buộc làm tay.** `.env.local` không được đẩy lên GitHub,
-  nên Vercel không có đường nào tự thấy nó. Mở file bằng trình soạn thảo,
-  copy đúng dòng `DATABASE_URL` — **đừng copy `DATABASE_URL_UNPOOLED`**,
-  chuỗi đó không đi qua pooler và sẽ cạn giới hạn kết nối của Neon.
+### Hai thứ phải sửa mới deploy được
 
-**4.4.** Bấm **Deploy**. Chờ 1–3 phút.
+**`vercel.json` khai sai runtime.** Có dòng `"runtime": "python3.12"` trong
+mục `functions`. Vercel từ chối: *Function Runtimes must have a valid
+version*. Phiên bản Python **không** khai ở đó — nó đọc từ `.python-version`,
+`pyproject.toml` hoặc `Pipfile.lock`. Đã xóa dòng đó và thêm file
+`.python-version` ghi `3.12`, khớp với `.venv` trên máy.
 
----
+**`.vercelignore` chưa chặn file bí mật.** Đã thêm `.env*`, `.neon/`,
+`.vercel/`, `node_modules/`. Không có mấy dòng này thì `.env.local` — nơi
+chứa cả hai chuỗi kết nối — được gói chung vào hàm và đẩy lên server.
 
-## Bước 5 — Kiểm tra
+### Đã kiểm thật
 
-**5.1.** Vercel cho một địa chỉ dạng `https://leon-app-xxx.vercel.app`.
-Mở `https://<địa-chỉ>/khoe` — phải thấy chữ `ok`.
+| Kiểm | Kết quả |
+|---|---|
+| `/khoe` từ ngoài internet | HTTP 200, trả `ok` |
+| Trang chủ | HTTP 200, đúng tiêu đề tiếng Việt |
+| Tạo hồ sơ → ghi bú, tã, cân nặng | 4 bản ghi vào Neon |
+| **Deploy lần hai rồi mở lại link** | **Dữ liệu còn nguyên**, phân vị WHO tính đúng |
+| Dọn | Đã xóa sạch hồ sơ kiểm thử, bảng `baby` còn 0 hàng |
 
-**5.2.** Mở trang chủ `https://<địa-chỉ>/`, tạo hồ sơ cho bé.
+Dòng in đậm là phép thử duy nhất có ý nghĩa. `/khoe` trả 200 chỉ chứng minh
+app chạy; nó không phân biệt được app đang ghi vào Neon hay đang ghi vào
+SQLite trong ổ đĩa tạm của Vercel. Chỉ khi deploy đè lên — tức ổ tạm bị xóa —
+mà dữ liệu vẫn còn, mới biết nó nằm ở Neon.
 
-**5.3.** **Kiểm tra quan trọng nhất:** vào Vercel → Deployments → bấm
-**Redeploy**. Chờ xong rồi mở lại link bí mật của bé. **Dữ liệu phải còn
-nguyên.** Nếu mất, nghĩa là `DATABASE_URL` chưa được đọc và app đang ghi
-vào SQLite trong hệ thống file tạm — quay lại bước 4.3.
+### Hai việc còn mở
 
-**5.4.** Lưu link bí mật vào màn hình chính điện thoại:
+**Chưa nối GitHub.** `vercel link` thử nối tới `kingd1306/LeonApp` và bị từ
+chối: *You need to add a Login Connection to your GitHub account first* —
+tài khoản Vercel đăng nhập bằng email chứ không bằng GitHub. Hệ quả: push
+code lên GitHub **không** tự deploy. Muốn cập nhật app thì chạy
+`vercel deploy --prod` từ máy. Muốn tự động thì vào
+https://vercel.com/account/settings/authentication nối tài khoản GitHub rồi
+chạy `vercel git connect`.
+
+**Còn một Protection Bypass Secret.** Lệnh `vercel curl` tự tạo một mã bỏ
+qua xác thực để kiểm tra deployment. Production vốn đã mở công khai nên mã
+này không cho thêm quyền gì, nhưng nó vẫn là một chìa khóa đang tồn tại.
+Xóa ở Project Settings → Deployment Protection → Protection Bypass for
+Automation.
+
+### Lưu link vào màn hình chính điện thoại
 
 - iPhone (Safari): nút Chia sẻ → *Thêm vào MH chính*
 - Android (Chrome): menu ⋮ → *Thêm vào Màn hình chính*
