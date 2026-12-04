@@ -74,6 +74,8 @@ không vướng trong mọi trường hợp.
 
 ### 3. ~~Deploy Vercel + Neon~~ ✅ Xong 04/12/2026 — https://leon-app-xi.vercel.app
 
+Đã nối GitHub: push lên `main` là tự deploy.
+
 Cần tài khoản của bạn, tôi không tự làm được. Với app dùng cá nhân, đây
 không còn là việc chặn mà là việc tiện: deploy xong thì mở được từ điện
 thoại ở bất cứ đâu, và cả hai vợ chồng dùng chung một link.

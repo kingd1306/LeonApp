@@ -128,28 +128,28 @@ mà dữ liệu vẫn còn, mới biết nó nằm ở Neon.
 
 ### Hai việc còn mở
 
-**Chưa nối GitHub — và nó chặn cả `vercel deploy` khi cây làm việc sạch.**
-`vercel link` thử nối tới `kingd1306/LeonApp` và bị từ chối: *You need to
-add a Login Connection to your GitHub account first* — tài khoản Vercel
-đăng nhập bằng email chứ không bằng GitHub.
+**Đã nối GitHub ✅ (04/12/2026).** Push lên `main` là Vercel tự deploy.
+Vẫn deploy tay được bằng `vercel deploy --prod` khi muốn chủ động thời điểm.
 
-Hệ quả thứ nhất: push code lên GitHub **không** tự deploy.
+Để lại đây vì nó tốn một buổi: lúc đầu tài khoản Vercel đăng nhập bằng
+email, không có **Login Connection** tới GitHub. Hai hệ quả, hệ quả thứ hai
+rất khó đoán:
 
-Hệ quả thứ hai, lắt léo hơn và đã làm hỏng một lần deploy: khi thư mục
-không còn thay đổi chưa commit, CLI gắn thông tin commit vào bản deploy, và
-Vercel đối chiếu tác giả commit với chủ tài khoản. Tác giả commit là
-`208101152+kingd1306@users.noreply.github.com`, tài khoản Vercel là một
-email khác, không có cầu nối nào giữa hai cái → *The commit author doesn't
-have access to this team*. Nghịch lý là cứ còn file chưa commit thì deploy
-lại chạy, vì khi đó CLI không gắn thông tin commit.
+1. `vercel git connect` bị từ chối.
+2. `vercel deploy` hỏng — nhưng **chỉ khi cây làm việc sạch**. Không còn
+   file chưa commit thì CLI gắn thông tin commit vào bản deploy, Vercel đối
+   chiếu tác giả commit với chủ tài khoản, và tác giả ở đây là
+   `...@users.noreply.github.com` trong khi tài khoản là một email khác →
+   *The commit author doesn't have access to this team*. Còn file chưa
+   commit thì CLI không gắn gì, nên deploy lại chạy. Nghĩa là lỗi xuất hiện
+   đúng vào lúc mọi thứ gọn gàng nhất.
 
-Cách chữa tận gốc, một lần, xong cả hai hệ quả: vào
-https://vercel.com/account/settings/authentication → **Login Connections**
-→ nối GitHub, rồi `vercel git connect`.
-
-Cách đi vòng khi cần deploy ngay: chép dự án sang một thư mục không có
-`.git` rồi chạy `vercel deploy --prod` ở đó. Không có `.git` thì không có
-thông tin commit để đối chiếu.
+Chữa: https://vercel.com/account/settings/authentication → **Login
+Connections** → nối GitHub. Repo private thì còn phải cấp quyền cho
+**Vercel GitHub App**: https://github.com/settings/installations → Vercel →
+Configure → thêm repo. Nối tài khoản và cấp quyền cho App là hai việc khác
+nhau — làm việc đầu mà quên việc sau thì lỗi đổi từ "chưa nối tài khoản"
+sang "không truy cập được repo", dễ tưởng là vẫn chưa nối xong.
 
 **Còn một Protection Bypass Secret.** Lệnh `vercel curl` tự tạo một mã bỏ
 qua xác thực để kiểm tra deployment. Production vốn đã mở công khai nên mã
