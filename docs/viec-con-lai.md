@@ -2,6 +2,16 @@
 
 Cập nhật 2026-12-04, sau pha 6 (tiêm chủng).
 
+## ⚠️ Phạm vi sử dụng đã chốt: DÙNG CÁ NHÂN TRONG GIA ĐÌNH
+
+Chủ dự án chốt ngày 04/12/2026: app dùng riêng cho gia đình, **không phát
+hành công khai, không thương mại hóa**. Quyết định này thay đổi hẳn ba việc
+vốn đang chặn — xem mục 1 và 2 dưới đây.
+
+**Nếu một ngày nào đó quyết định này đổi, cả ba việc đó quay lại ngay lập
+tức, trước khi có người lạ đầu tiên mở app.** Đó không phải là việc làm sau;
+chúng chặn ở đúng thời điểm app thôi là của riêng gia đình.
+
 ## Đã xong
 
 | | Nội dung | Bằng chứng |
@@ -18,54 +28,58 @@ Quy mô: **4.294 dòng Python · 2.664 dòng nội dung · 528 test xanh · 19 r
 
 ---
 
-## 🔴 Chặn việc dùng thật — không làm xong thì không được đưa cho gia đình nào
+## ✅ Không còn chặn — vì app dùng cá nhân
 
-### 1. Duyệt y khoa
+### 1. Duyệt y khoa — chủ dự án chấp nhận rủi ro
 
-**Chưa có bác sĩ nhi hoặc nữ hộ sinh Việt Nam duyệt bất kỳ dòng nào.**
+Không có bác sĩ nào duyệt nội dung. Chủ dự án chấp nhận điều này cho việc
+dùng trong gia đình, dựa trên việc nội dung được viết từ NHS, WHO và
+MedlinePlus, và mỗi bài đều trích nguồn.
 
-Mọi bài đang mang nhãn `CHƯA CÓ NGƯỜI DUYỆT` và giao diện hiện nhãn đó cho
-người dùng — nên app đang trung thực. Nhưng trung thực không thay thế được
-việc duyệt.
+Giao diện nói đúng như vậy: *"viết từ NHS, WHO và MedlinePlus, mỗi bài có
+trích nguồn ở cuối. Chưa qua rà soát của nhân viên y tế."*
 
-Cần duyệt, theo thứ tự ưu tiên:
+Cơ chế ghi nhận việc duyệt đã có sẵn (`app/core/review.py`, sổ ở
+`corpus/reference/duyet-y-khoa.json`, hiện để trống) — khi nào có người
+duyệt thật thì chạy `tools/ghi_duyet.py`. Nó lưu kèm mã băm nội dung, nên
+file nào bị sửa sau khi duyệt sẽ tự quay về trạng thái "đã sửa sau khi
+duyệt".
 
-- [ ] `corpus/reference/red-flags.yaml` — **quan trọng nhất.** Đây là lớp chạy
-      trước mọi thứ và là thứ quyết định một bé sốt 38°C có được bảo đi cấp
-      cứu hay không.
-- [ ] 10 bài `corpus/timeline/` — nội dung mở ra là thấy, nên sai thì sai với
-      100% người dùng.
-- [ ] 38 bài `corpus/knowledge/`, ưu tiên: `sot-duoi-1-thang`, `vang-da`,
-      `ngu-an-toan`, `khi-ban-kiet-suc`, `danh-sach-co-do`, `cham-soc-ron`.
-- [ ] `corpus/reference/normal-ranges-by-day.json` — các ngưỡng tã/bú/ngủ.
-- [ ] `corpus/reference/vaccination-vn.json` — xác nhận lịch còn đúng sau
-      01/7/2026 (xem mục 6 dưới).
+**Ba chỗ chủ dự án nên tự biết là tôi đã phải tự quyết**, vì chúng không có
+câu trả lời thống nhất:
 
-Ba chỗ cần người duyệt chú ý đặc biệt vì tôi đã phải tự quyết:
+1. **Chăm sóc rốn** — WHO, Nhi TW và Nhi Đồng 1 hướng dẫn khác nhau. Bài
+   nói thẳng là có bất đồng và bảo theo nơi sinh.
+2. **Vitamin D** — bài không đưa liều, chỉ dẫn khuyến cáo NHS và bảo hỏi
+   bác sĩ. Khuyến cáo Việt Nam có thể khác.
+3. **Ngưỡng hạ thân nhiệt** 🟡 36,0–36,4 và 🔴 dưới 36,0 — tôi tự tách đôi,
+   chưa đối chiếu hướng dẫn Việt Nam.
 
-1. **Chăm sóc rốn** — WHO, Nhi TW và Nhi Đồng 1 hướng dẫn khác nhau. Bài hiện
-   nói thẳng là có bất đồng và bảo bố mẹ theo nơi sinh. Cần xác nhận đây là
-   cách xử lý đúng.
-2. **Vitamin D** — bài không đưa liều, chỉ dẫn khuyến cáo NHS và bảo hỏi bác
-   sĩ. Cần xác nhận khuyến cáo Việt Nam.
-3. **Ngưỡng hạ thân nhiệt** 🟡 36,0–36,4 và 🔴 <36,0 — tôi tự tách đôi, chưa
-   đối chiếu hướng dẫn Việt Nam.
+### 2. Giấy phép và pháp lý — không áp dụng khi dùng cá nhân
 
-### 2. Rà soát pháp lý sữa công thức
+Ba việc sau **chỉ phát sinh khi phát hành hoặc thương mại hóa**:
 
-- [ ] Rà `corpus/knowledge/sua-cong-thuc.md` với luật sư theo **Nghị định
-      100/2014/NĐ-CP**. Bài viết thuần hướng dẫn an toàn, không nhắc tên
-      thương hiệu, và có ghi chú pháp lý — nhưng nếu app gắn affiliate thì
-      ranh giới "thông tin" và "quảng cáo" phải do luật sư vạch, không phải
-      do tôi.
+- **WHO GHO** (số ca mắc bệnh, `vaccine-impact.json`) — CC BY-NC-SA 3.0 IGO,
+  NC = không thương mại. Dùng cá nhân thì không vướng.
+- **Chuẩn tăng trưởng WHO** — cần xin phép nếu thương mại hóa.
+- **Nghị định 100/2014/NĐ-CP** (bài sữa công thức) — quy định về quảng cáo,
+  không áp dụng cho một app không phát hành.
+
+Phần tỉ lệ tiêm chủng lấy từ UNICEF là CC BY 3.0 IGO — thương mại được,
+không vướng trong mọi trường hợp.
 
 ---
 
-## 🟡 Chặn việc lên mạng
+## 🟡 Nếu muốn mở app trên điện thoại ngoài mạng nhà
 
 ### 3. Deploy Vercel + Neon
 
-Cần tài khoản của bạn, tôi không tự làm được.
+Cần tài khoản của bạn, tôi không tự làm được. Với app dùng cá nhân, đây
+không còn là việc chặn mà là việc tiện: deploy xong thì mở được từ điện
+thoại ở bất cứ đâu, và cả hai vợ chồng dùng chung một link.
+
+⚠️ Link bí mật là thứ duy nhất bảo vệ dữ liệu của bé. Ai có link là xem
+được. Đừng đưa link vào nhóm chat đông người; cần thu hồi thì bấm đổi mã.
 
 - [ ] Tạo Postgres trên Neon, lấy connection string.
 - [ ] Đặt `DATABASE_URL` trên Vercel. **Bắt buộc là Postgres** — hệ thống
@@ -167,11 +181,13 @@ Chi tiết ở `docs/nguon-noi-dung.md` §9. Việc đáng làm nhất trong s�
 
 ## Thứ tự tôi đề nghị
 
-1. **Mục 4** (lịch tiêm chủng) — phần khó đã xong, đây là chức năng hoàn chỉnh
-   rẻ nhất còn lại, và nó cứu được mũi hay bị bỏ sót nhất ở Việt Nam.
-2. **Mục 1** (duyệt y khoa) — chạy song song, vì nó phụ thuộc vào lịch của
-   người khác chứ không phụ thuộc vào ta. Bắt đầu đi tìm người duyệt ngay hôm
-   nay, đừng đợi code xong.
-3. **Mục 3** (deploy) — khi có bản để người duyệt xem trên điện thoại thì việc
-   duyệt dễ hơn nhiều so với đọc file markdown.
-4. Phần còn lại theo nhu cầu thật.
+Vì app dùng cá nhân, phần lớn danh sách trên không còn gấp. Ba việc đáng làm
+theo thứ tự:
+
+1. **Mục 3** (deploy) — để dùng được thật trên điện thoại, không phải chạy
+   server trên máy tính.
+2. **Mục 8, gạch đầu dòng migration** — ngay khi có dữ liệu thật của bé,
+   mỗi lần đổi schema là một lần có thể mất dữ liệu. Đây là việc duy nhất
+   trong danh sách mà để muộn thì mất thứ không lấy lại được.
+3. **Mục 7** (đổi người chăm sóc) — nếu hai vợ chồng cùng ghi nhật ký thì
+   đây là thứ làm việc bàn giao ca đêm có giá trị thật.

@@ -13,9 +13,12 @@ def test_muc_luc_liet_ke_du_bai(client, token):
         assert f"/b/{token}/kien-thuc/{a.key}" in r.text
 
 
-def test_muc_luc_noi_ro_chua_co_nguoi_duyet(client, token):
-    r = client.get(f"/b/{token}/kien-thuc")
-    assert "chưa có bác sĩ nhi" in r.text.lower()
+def test_muc_luc_noi_ro_nguon_va_tinh_trang_ra_soat(client, token):
+    """Nhãn phải nói ĐỦ CẢ HAI: nội dung đến từ đâu, và đã ai soát chưa.
+    Chỉ nói vế thiếu thì bố mẹ không biết mình đang dựa vào cái gì."""
+    r = client.get(f"/b/{token}/kien-thuc").text.lower()
+    assert "nhs" in r and "who" in r
+    assert "chưa qua rà soát" in r
 
 
 @pytest.mark.parametrize("key", knowledge.all_keys())
