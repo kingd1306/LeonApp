@@ -1,0 +1,12 @@
+# Kho dự phòng tiếng Anh của tầng 2 — tầng đó đang TẮT, và thư mục này
+# nặng. Đưa lên là đẩy gói hàm vượt giới hạn mà không dùng tới.
+vendor/
+
+.venv/
+tests/
+tools/
+docs/
+*.db
+leon.db
+.pytest_cache/
+__pycache__/
