@@ -26,3 +26,5 @@ vendor/who-raw/
 
 # Database cục bộ khi dev
 *.db
+.neon
+node_modules/

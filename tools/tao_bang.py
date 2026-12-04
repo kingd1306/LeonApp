@@ -20,28 +20,37 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-if not os.environ.get("DATABASE_URL"):
+from sqlalchemy import create_engine, inspect  # noqa: E402
+
+from app.config import get_settings  # noqa: E402
+from app.db import normalize_url  # noqa: E402
+from app.models import Base  # noqa: E402
+
+# Dùng chuỗi KẾT NỐI TRỰC TIẾP, không qua pooler. PgBouncer ở chế độ
+# transaction không giữ được trạng thái mà DDL dài cần, và lỗi kiểu đó
+# hiện ra rất khó hiểu.
+DDL_URL = normalize_url(get_settings().ddl_url)
+
+if DDL_URL.startswith("sqlite"):
     sys.exit(
-        "Chưa đặt DATABASE_URL.\n\n"
+        "Đang trỏ vào SQLite, không phải database production.\n\n"
+        "Chạy `neon deploy` để sinh .env.local, hoặc đặt tay:\n"
         "    DATABASE_URL='postgresql://...' .venv/bin/python -I tools/tao_bang.py"
     )
-
-from app.db import DATABASE_URL, engine, init_db  # noqa: E402
-from app.models import Base  # noqa: E402
 
 
 def main() -> None:
     # Giấu mật khẩu khi in ra màn hình — dòng này rất hay bị chụp màn hình.
-    an_toan = DATABASE_URL
+    an_toan = DDL_URL
     if "@" in an_toan:
         dau, cuoi = an_toan.rsplit("@", 1)
         if ":" in dau:
             an_toan = dau.rsplit(":", 1)[0] + ":****@" + cuoi
 
     print(f"Database: {an_toan}")
-    init_db()
+    engine = create_engine(DDL_URL, pool_pre_ping=True)
+    Base.metadata.create_all(engine)
     with engine.connect() as conn:
-        from sqlalchemy import inspect
         bang = sorted(inspect(conn).get_table_names())
     print(f"\nĐã tạo {len(bang)} bảng:")
     for b in bang:

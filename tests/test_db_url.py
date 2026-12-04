@@ -41,3 +41,45 @@ def test_serverless_khong_giu_pool_voi_postgres():
 
     e = create_engine("postgresql+psycopg://u:p@h/d", poolclass=NullPool)
     assert isinstance(e.pool, NullPool)
+
+
+# ─────────────────────────────────────────────────────────
+# Rào chắn: test không bao giờ được chạm database thật
+# ─────────────────────────────────────────────────────────
+#
+# Từ khi `neon deploy` sinh ra .env.local, file đó nằm ngay trong thư mục
+# dự án và chứa DATABASE_URL trỏ vào Neon. Nếu một ngày nào đó thứ tự ưu
+# tiên của pydantic-settings đổi, hoặc ai đó sửa conftest, thì toàn bộ test
+# sẽ im lặng chạy lên database thật của bé — tạo hồ sơ rác, ghi nhật ký
+# rác, và không ai nhận ra cho tới khi mở app lên nhìn.
+
+
+def test_test_suite_luon_chay_tren_sqlite(client):
+    """Biến môi trường phải thắng .env.local. Đây là thứ giữ cho test
+    không ghi vào database thật."""
+    import app.db
+
+    assert app.db.DATABASE_URL.startswith("sqlite"), app.db.DATABASE_URL
+    assert app.db.IS_SQLITE
+
+
+def test_khong_co_test_nao_mo_ket_noi_ra_ngoai(client):
+    from sqlalchemy.engine import make_url
+
+    import app.db
+
+    url = make_url(app.db.DATABASE_URL)
+    assert url.host in (None, "", "localhost"), f"test đang nối ra {url.host}"
+
+
+def test_env_local_khong_bao_gio_duoc_commit():
+    """Nếu file này lọt vào git thì mật khẩu database lên GitHub."""
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    theo_doi = subprocess.run(
+        ["git", "ls-files", ".env.local", ".neon"],
+        cwd=root, capture_output=True, text=True,
+    ).stdout.strip()
+    assert theo_doi == "", f"git đang theo dõi: {theo_doi}"
