@@ -170,6 +170,28 @@ hồ sơ, dù thực tế là bố trực ca đêm.
       trong `localStorage`. Nó đọc giờ từ trình duyệt nên không dính lỗi
       múi giờ UTC ở gạch đầu dòng trên.
 
+### 10. Lịch sinh hoạt — ✅ làm 04/12/2026, còn mở vài chỗ
+
+Nhịp Bú → Thức → Ngủ gợi ý theo ngày tuổi, bố mẹ tự chỉnh được.
+`app/core/routine.py`.
+
+Ý tưởng vòng lặp lấy từ phương pháp E.A.S.Y. (Tracy Hogg, *Secrets of the
+Baby Whisperer*). **Không chép nội dung sách** — sách có bản quyền, và một
+bảng giờ viết cho "trẻ sơ sinh nói chung" cũng không phải thứ app này muốn
+đưa ra. Mọi con số tính từ `normal-ranges-by-day.json` (NHS/WHO) và từ nhật
+ký của chính bé.
+
+- [ ] Nhịp hiện giống nhau cho mọi ngày tuổi vì bảng tham chiếu đặt 8–12 cữ
+      và 14–17 giờ ngủ như nhau suốt tháng đầu. Đúng theo nguồn, nhưng thực
+      tế bé 25 ngày thức lâu hơn bé 5 ngày. Muốn khác đi thì phải tìm được
+      nguồn có số liệu thời gian thức theo tuần tuổi — chưa tìm được nguồn
+      nào đủ chắc.
+- [ ] Số cữ không chia hết 1440 phút thì vòng cuối lệch vài phút so với mốc
+      hôm sau. Không sửa vì giao diện đã ghi "khoảng".
+- [ ] Chưa đối chiếu nhịp gợi ý với nhịp thật của bé ("bé đang lệch 40 phút
+      so với nhịp"). Làm được, nhưng phải cẩn thận để không biến thành chấm
+      điểm bố mẹ.
+
 ### 9. Việc nghiên cứu còn mở
 
 Chi tiết ở `docs/nguon-noi-dung.md` §9. Việc đáng làm nhất trong số đó:

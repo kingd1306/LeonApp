@@ -122,6 +122,13 @@ class Baby(Base):
     is_premature: Mapped[bool] = mapped_column(Boolean, default=False)
 
     timezone_name: Mapped[str] = mapped_column(String(64), default="Asia/Ho_Chi_Minh")
+
+    # Nhịp sinh hoạt bố mẹ tự chỉnh. NULL = để app tự tính từ ngày tuổi và
+    # nhật ký. Lưu ba con số thay vì cả bảng giờ: bảng giờ dựng lại được từ
+    # ba con số này, còn lưu bảng giờ thì nó cũ đi theo từng ngày tuổi.
+    routine_feeds_per_day: Mapped[int | None] = mapped_column(Integer)
+    routine_feed_minutes: Mapped[int | None] = mapped_column(Integer)
+    routine_start_minute: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     caregivers: Mapped[list[Caregiver]] = relationship(back_populates="baby")

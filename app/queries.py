@@ -274,3 +274,24 @@ def caregivers(session: Session, baby_id: int) -> list[Caregiver]:
             .order_by(Caregiver.created_at)
         )
     )
+
+
+def observed_rhythm(session: Session, baby_id: int) -> tuple[int | None, int | None]:
+    """Bé thực sự bú mấy cữ trong 24 giờ qua, và mỗi cữ trung bình bao lâu.
+
+    Chỉ tính những cữ ĐÃ KẾT THÚC — cữ đang diễn ra chưa có độ dài, đưa vào
+    trung bình sẽ kéo con số xuống thấp một cách vô nghĩa.
+    """
+    feeds = recent_feedings(session, baby_id)
+    if not feeds:
+        return None, None
+
+    xong = [f for f in feeds if f.ended_at is not None]
+    phut = None
+    if xong:
+        tong = sum(
+            (_as_utc(f.ended_at) - _as_utc(f.started_at)).total_seconds()
+            for f in xong
+        )
+        phut = max(1, round(tong / len(xong) / 60))
+    return len(feeds), phut

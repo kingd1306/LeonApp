@@ -100,6 +100,18 @@
 </section>
 {% endif %}
 
+{% if next_cycle %}
+<section class="block">
+  <h2 class="label">Nhịp sinh hoạt</h2>
+  <p>Vòng kế tiếp khoảng <strong>{{ next_cycle.start_hhmm }}</strong> — cữ bú thứ
+     {{ next_cycle.index }} trong ngày{% if next_cycle.is_night %}, vòng đêm{% endif %}.</p>
+  <p class="hint" style="margin-top:8px">Bé đói thì cho bú ngay, đừng chờ tới giờ.</p>
+  <p style="margin-top:12px">
+    <a href="/b/{{ baby.secret_token }}/lich-sinh-hoat">Xem lịch cả ngày</a>
+  </p>
+</section>
+{% endif %}
+
 {# ── Tăng trưởng: Tổng quan chỉ hiện kết luận, chi tiết ở trang riêng ── #}
 <section class="block">
   <h2 class="label">Tăng trưởng</h2>

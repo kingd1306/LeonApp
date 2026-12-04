@@ -27,6 +27,7 @@ from app.core import clock
 from app.core.baby import compute_age, is_premature_birth
 from app.core.growth import ATTRIBUTION, assess_weight, evaluate
 from app.core.rag import ask as rag_ask
+from app.core import routine as rt
 from app.core.safety import normalize as safety_normalize
 from app.core import knowledge, vaccination as vx
 from app.core.timeline import load as load_timeline
@@ -310,6 +311,7 @@ def home(token: str, request: Request, session: Session = Depends(get_session)):
             sleep_running=q.running_sleep(session, baby.id),
             vaccination=_vaccination_alert(baby, session),
             growth_points=_growth_points(baby, session),
+            next_cycle=_next_cycle(baby, session),
         ),
     )
 
@@ -569,6 +571,89 @@ def sua_gio(
 
     session.commit()
     return RedirectResponse(f"/b/{token}/nhat-ky/{kind}", status_code=303)
+
+
+def _routine_of(baby: Baby, session: Session):
+    """Nhịp sinh hoạt của bé: ưu tiên cái bố mẹ tự chỉnh, không có thì tính
+    từ ngày tuổi và nhật ký 24 giờ qua."""
+    age = _age_of(baby)
+    so_cu, phut_bu = q.observed_rhythm(session, baby.id)
+    can_nang = q.latest_weight_g(session, baby.id)
+    return rt.suggest(
+        age.days,
+        feeds_per_day=baby.routine_feeds_per_day,
+        feed_minutes=baby.routine_feed_minutes,
+        anchor_minute=baby.routine_start_minute,
+        observed_feeds=so_cu,
+        observed_feed_minutes=phut_bu,
+        regained_birth_weight=bool(
+            can_nang and baby.birth_weight_g and can_nang >= baby.birth_weight_g
+        ),
+    )
+
+
+def _next_cycle(baby: Baby, session: Session):
+    nhip = _routine_of(baby, session)
+    if nhip is None:
+        return None
+    bay_gio = clock.now_local(baby.timezone_name)
+    return rt.next_up(nhip, bay_gio.hour * 60 + bay_gio.minute)
+
+
+@app.get("/b/{token}/lich-sinh-hoat", response_class=HTMLResponse)
+def routine_page(token: str, request: Request, session: Session = Depends(get_session)):
+    baby = _baby_or_404(token, session)
+    nhip = _routine_of(baby, session)
+    bay_gio = clock.now_local(baby.timezone_name)
+    return templates.TemplateResponse(
+        request, "routine.html",
+        _ctx(
+            baby, tab="nhat-ky", routine=nhip,
+            next_cycle=rt.next_up(nhip, bay_gio.hour * 60 + bay_gio.minute) if nhip else None,
+            limits={"feeds_min": rt.FEEDS_MIN, "feeds_max": rt.FEEDS_MAX,
+                    "feed_min": rt.FEED_MINUTES_MIN, "feed_max": rt.FEED_MINUTES_MAX},
+        ),
+    )
+
+
+@app.post("/b/{token}/lich-sinh-hoat")
+def save_routine(
+    token: str,
+    feeds_per_day: str = Form(""),
+    feed_minutes: str = Form(""),
+    start_time: str = Form(""),
+    session: Session = Depends(get_session),
+):
+    """Lưu phần bố mẹ tự chỉnh. Để trống ô nào thì ô đó quay về tự tính.
+
+    Không kiểm giới hạn ở đây — app/core/routine.py mới là chỗ biết ngày tuổi
+    nào thì tối thiểu mấy cữ, và nó tự kéo về trong khoảng an toàn rồi nói rõ
+    là đã kéo. Kiểm hai nơi là sớm muộn hai nơi lệch nhau.
+    """
+    baby = _baby_or_404(token, session)
+    baby.routine_feeds_per_day = int(feeds_per_day) if feeds_per_day.strip().isdigit() else None
+    baby.routine_feed_minutes = int(feed_minutes) if feed_minutes.strip().isdigit() else None
+
+    baby.routine_start_minute = None
+    if start_time:
+        try:
+            t = time.fromisoformat(start_time)
+            baby.routine_start_minute = t.hour * 60 + t.minute
+        except ValueError:
+            pass
+
+    session.commit()
+    return RedirectResponse(f"/b/{token}/lich-sinh-hoat", status_code=303)
+
+
+@app.post("/b/{token}/lich-sinh-hoat/mac-dinh")
+def reset_routine(token: str, session: Session = Depends(get_session)):
+    baby = _baby_or_404(token, session)
+    baby.routine_feeds_per_day = None
+    baby.routine_feed_minutes = None
+    baby.routine_start_minute = None
+    session.commit()
+    return RedirectResponse(f"/b/{token}/lich-sinh-hoat", status_code=303)
 
 
 @app.get("/b/{token}/nhat-ky", response_class=HTMLResponse)

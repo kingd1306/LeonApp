@@ -176,3 +176,45 @@ def test_sua_ngay_sinh_doi_luon_ngay_tuoi(client, token):
         "birth_weight_g": "3300",
     })
     assert "3 ngày tuổi" in client.get(f"/b/{token}").text
+
+
+# ── Lịch sinh hoạt ───────────────────────────────────────────────
+
+def test_lich_sinh_hoat_mo_duoc_va_co_canh_bao_truoc_bang_gio(client, token):
+    page = client.get(f"/b/{token}/lich-sinh-hoat").text
+    assert "Lịch sinh hoạt" in page
+    # Câu quan trọng nhất phải đứng TRƯỚC bảng giờ, không nằm dưới chân trang
+    vi_tri_canh_bao = page.find("không phải đồng hồ")
+    vi_tri_bang = page.find("Cả ngày, bắt đầu từ")
+    assert 0 < vi_tri_canh_bao < vi_tri_bang
+
+
+def test_lich_sinh_hoat_khong_bao_gio_bao_nhin_bu(client, token):
+    """App không được nói câu nào kiểu "chưa tới giờ, đợi thêm"."""
+    page = client.get(f"/b/{token}/lich-sinh-hoat").text.lower()
+    for cam in ("chưa tới giờ", "đợi tới giờ", "chưa đến giờ bú"):
+        assert cam not in page
+    assert "bé đói thì cho bú" in page
+
+
+def test_tu_chinh_roi_quay_ve_mac_dinh(client, token):
+    client.post(f"/b/{token}/lich-sinh-hoat", data={
+        "feeds_per_day": "9", "feed_minutes": "20", "start_time": "06:30",
+    })
+    page = client.get(f"/b/{token}/lich-sinh-hoat").text
+    assert "06:30" in page
+    assert "bạn tự đặt" in page
+
+    client.post(f"/b/{token}/lich-sinh-hoat/mac-dinh")
+    assert "bạn tự đặt" not in client.get(f"/b/{token}/lich-sinh-hoat").text
+
+
+def test_dat_so_cu_qua_thap_thi_app_keo_len_va_noi_ro(client, token):
+    client.post(f"/b/{token}/lich-sinh-hoat", data={"feeds_per_day": "4"})
+    page = client.get(f"/b/{token}/lich-sinh-hoat").text
+    assert "App đã tự chỉnh vài chỗ" in page
+
+
+def test_tong_quan_va_nhat_ky_deu_co_duong_vao_lich(client, token):
+    for p in ("", "/nhat-ky"):
+        assert f"/b/{token}/lich-sinh-hoat" in client.get(f"/b/{token}{p}").text

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, tabs %}
+{% block title %}Lịch sinh hoạt — {{ baby.name }}{% endblock %}
+{% block bodyclass %}has-tabs{% endblock %}
+{% block body %}
+
+<header class="topbar">
+  <a class="back" href="/b/{{ baby.secret_token }}/nhat-ky">{{ icon('back', 18) }} Nhật ký</a>
+</header>
+<div class="pagehead">
+  <h1>Lịch sinh hoạt</h1>
+  <p class="meta">{{ baby.name }}, {{ age.label_vi() }}</p>
+</div>
+
+{% if not routine %}
+<div class="panel">
+  <p>Bé đã qua giai đoạn một tháng đầu, nên app không gợi ý nhịp sinh hoạt nữa.</p>
+</div>
+
+{% else %}
+
+{# ── Điều quan trọng nhất, đặt trước cả bảng giờ ── #}
+<div class="note note-watch">
+  <h2>{{ icon('canh-bao', 20) }} Đây là nhịp, không phải đồng hồ</h2>
+  <p>Bé đói thì cho bú, bất kể bảng dưới đang ở đâu. Trẻ dưới 1 tháng bú theo
+     nhu cầu — ép theo giờ là đường ngắn nhất tới sụt cân và mất sữa.</p>
+  <p class="small" style="margin-top:8px">Dấu hiệu đói đến <strong>trước</strong>
+     tiếng khóc: bé rúc tìm ti, mút tay, chóp chép miệng. Chờ tới lúc khóc mới
+     cho bú thì bé đã quá đói và bú kém hơn.</p>
+</div>
+
+{% if routine.notes %}
+<div class="note">
+  <h3>App đã tự chỉnh vài chỗ</h3>
+  <ul class="leon-list">
+    {% for n in routine.notes %}<li>{{ n }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# ── Vòng kế tiếp ── #}
+{% if next_cycle %}
+<div class="panel">
+  <p class="label" style="margin-bottom:4px">Vòng kế tiếp</p>
+  <p class="lead">Khoảng <strong>{{ next_cycle.start_hhmm }}</strong> — cữ bú thứ
+     {{ next_cycle.index }} trong ngày{% if next_cycle.is_night %}, vòng đêm{% endif %}.</p>
+</div>
+{% endif %}
+
+{# ── Một vòng gồm những gì ── #}
+<section class="block">
+  <h2 class="label">Một vòng gồm những gì</h2>
+  <ul class="list">
+    <li><div class="row">
+      <div class="row-main"><span class="row-title">Bú</span>
+        <span class="meta" style="display:block">Cho bú tới khi bé tự nhả ra</span></div>
+      <div class="row-side" style="color:var(--ink);font-weight:500">{{ routine.feed_minutes }} phút</div>
+    </div></li>
+    <li><div class="row">
+      <div class="row-main"><span class="row-title">Thức</span>
+        <span class="meta" style="display:block">Thay tã, nhìn mặt nhau, nằm sấp một lát</span></div>
+      <div class="row-side" style="color:var(--ink);font-weight:500">{{ routine.awake_minutes }} phút</div>
+    </div></li>
+    <li><div class="row">
+      <div class="row-main"><span class="row-title">Ngủ</span>
+        <span class="meta" style="display:block">Và đây là lúc bạn nghỉ, không phải lúc dọn nhà</span></div>
+      <div class="row-side" style="color:var(--ink);font-weight:500">{{ routine.sleep_minutes }} phút</div>
+    </div></li>
+  </ul>
+  <p class="hint" style="margin-top:12px">
+    Một vòng {{ routine.cycle_minutes // 60 }} giờ{% if routine.cycle_minutes % 60 %}
+    {{ routine.cycle_minutes % 60 }} phút{% endif %}, lặp {{ routine.feeds_per_day }} lần
+    mỗi ngày. Ban đêm bỏ phần thức: bú xong đặt ngủ lại luôn, phòng tối và yên.
+  </p>
+</section>
+
+{# ── Bảng giờ cả ngày ── #}
+<section class="block">
+  <h2 class="label">Cả ngày, bắt đầu từ {{ routine.anchor_hhmm }}</h2>
+  <ul class="list">
+    {% for c in routine.cycles %}
+    <li>
+      <div style="padding:12px 0">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline">
+          <span class="row-title">Vòng {{ c.index }}</span>
+          <span class="meta">{{ c.start_hhmm }}{% if c.is_night %} · đêm{% endif %}</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          {% for b in c.blocks %}
+          <span class="pill" {% if b.kind == 'bu' %}style="background:var(--brand);color:var(--on-brand)"{% endif %}>
+            {{ b.start_hhmm }} {{ b.label|lower }} {{ b.minutes }}′
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{# ── Con số từ đâu ra ── #}
+<details>
+  <summary>Mấy con số này ở đâu ra</summary>
+  <div class="fine stack">
+    <p>App không chép bảng giờ của ai. Nó tính ra từ khoảng bình thường của
+       ngày tuổi {{ age.days }} và từ nhật ký của chính bé:</p>
+    <p><strong>Số cữ bú:</strong> {{ routine.feeds_per_day }} —
+       {{ routine.derived.feeds_source }}. Khoảng bình thường ở tuổi này là
+       {{ routine.derived.feeds_min }}–{{ routine.derived.feeds_max }} cữ mỗi 24 giờ.</p>
+    <p><strong>Thời gian một cữ:</strong> {{ routine.feed_minutes }} phút —
+       {{ routine.derived.feed_minutes_source }}.</p>
+    <p><strong>Giờ bắt đầu:</strong> {{ routine.anchor_hhmm }} —
+       {{ routine.derived.anchor_source }}.</p>
+    <p><strong>Phép tính:</strong> một vòng = 24 giờ ÷ {{ routine.feeds_per_day }} cữ
+       = {{ routine.cycle_minutes }} phút. Tổng giờ thức = 24 −
+       {{ routine.sleep_hours_target }} giờ ngủ = {{ routine.awake_total_hours }} giờ,
+       chia cho {{ routine.feeds_per_day }} vòng rồi trừ thời gian bú.</p>
+    <p><strong>Nguồn:</strong> số cữ bú, tổng giờ ngủ và ngưỡng đánh thức
+       ({{ routine.derived.max_gap_hours }} giờ) lấy từ NHS và WHO, đã có sẵn
+       trong app. Ý tưởng vòng lặp Bú → Thức → Ngủ → mẹ nghỉ là của phương pháp
+       E.A.S.Y. trong sách <em>Secrets of the Baby Whisperer</em> (Tracy Hogg);
+       app mượn cách sắp xếp đó chứ không chép nội dung sách.</p>
+  </div>
+</details>
+
+{# ── Bố mẹ tự chỉnh ── #}
+<section class="block">
+  <h2 class="label">Tự chỉnh</h2>
+  <p class="hint" style="margin:-4px 0 14px">
+    Để trống ô nào thì ô đó quay về tự tính theo ngày tuổi và nhật ký.
+  </p>
+  <form method="post" action="/b/{{ baby.secret_token }}/lich-sinh-hoat">
+    <label class="field">
+      <span>Giờ bắt đầu ngày</span>
+      <input class="input" type="time" name="start_time"
+             value="{{ '%02d:%02d'|format(baby.routine_start_minute // 60, baby.routine_start_minute % 60) if baby.routine_start_minute is not none else '' }}">
+      <span class="hint">Giờ cữ bú đầu tiên buổi sáng.</span>
+    </label>
+    <label class="field">
+      <span>Số cữ bú mỗi ngày</span>
+      <input class="input" type="number" name="feeds_per_day" inputmode="numeric"
+             min="{{ limits.feeds_min }}" max="{{ limits.feeds_max }}"
+             value="{{ baby.routine_feeds_per_day or '' }}"
+             placeholder="{{ routine.feeds_per_day }}">
+      <span class="hint">Từ {{ limits.feeds_min }} đến {{ limits.feeds_max }}.
+        Đặt thấp hơn mức tối thiểu của tuổi này thì app sẽ kéo lên và nói rõ.</span>
+    </label>
+    <label class="field">
+      <span>Thời gian một cữ (phút)</span>
+      <input class="input" type="number" name="feed_minutes" inputmode="numeric"
+             min="{{ limits.feed_min }}" max="{{ limits.feed_max }}"
+             value="{{ baby.routine_feed_minutes or '' }}"
+             placeholder="{{ routine.feed_minutes }}">
+    </label>
+    <button class="btn btn-primary">Lưu lịch</button>
+  </form>
+
+  {% if routine.is_custom %}
+  <form method="post" action="/b/{{ baby.secret_token }}/lich-sinh-hoat/mac-dinh"
+        style="margin-top:10px">
+    <button class="btn">Quay về app tự tính</button>
+  </form>
+  {% endif %}
+</section>
+
+<footer class="foot">
+  <p>Nhịp này là gợi ý để bạn dễ hình dung một ngày, không phải mục tiêu phải
+     đạt. Nhiều bé dưới 1 tháng chưa theo được nhịp nào cả, và đó vẫn là bình
+     thường.</p>
+  <p>Nếu bé bú ít hơn {{ routine.derived.feeds_min }} cữ mỗi 24 giờ, ngủ li bì
+     không chịu dậy bú, hoặc không tăng cân — đó là việc của bác sĩ, không phải
+     việc của bảng giờ.</p>
+</footer>
+
+{% endif %}
+{% endblock %}
+
+{% block after %}{{ tabs(baby.secret_token, tab) }}{% endblock %}

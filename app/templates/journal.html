@@ -30,6 +30,12 @@
       {{ running[key].started_at|gio(tzname) }}{% else %}{{ sub }}{% endif %}</span>
   </a>
   {% endfor %}
+  <a class="pick" href="/b/{{ baby.secret_token }}/lich-sinh-hoat"
+     style="grid-column:1 / -1">
+    {{ icon('ngay', 22) }}
+    <span class="pick-name">Lịch sinh hoạt</span>
+    <span class="pick-sub">Nhịp Bú → Thức → Ngủ gợi ý cho {{ age.days }} ngày tuổi</span>
+  </a>
   <a class="pick soon" href="/b/{{ baby.secret_token }}/nhat-ky/hoat-dong"
      style="grid-column:1 / -1">
     {{ icon('nhat-ky', 22) }}
